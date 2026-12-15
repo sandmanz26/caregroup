@@ -1,0 +1,141 @@
+import { useRef, useState } from 'react';
+import { KeyboardAvoidingView, View } from 'react-native';
+import { CheckCircle2, Heart, Image as ImageIcon, Lock, MessageCircle, Share2, Volume2 } from 'lucide-react-native';
+import { formatLongDate } from '@/domain/logic';
+import type { Renungan } from '@/domain/types';
+import { useApp } from '@/store';
+import { shareText } from '@/platform/actions';
+import { Button, Divider, PressableScale, Text, TextField, colors, palette, radius, space, KEYBOARD_BEHAVIOR } from '@/ui';
+
+type Props = {
+  item: Renungan;
+  /** Today's renungan can be marked done; past ones (in the sheet) cannot. */
+  isToday: boolean;
+  reachedEnd?: boolean;
+  /** Y of the end-of-text marker relative to this component's parent (for scroll-to-end tracking). */
+  onEndOffset?: (y: number) => void;
+};
+
+function VerseBlock({ item }: { item: Renungan }) {
+  return (
+    <View style={{ backgroundColor: palette.green50, borderRadius: radius.md, padding: space.lg, gap: 6 }}>
+      <Text variant="overline" color={palette.green600}>Ayat</Text>
+      {item.verseText ? <Text variant="scripture">“{item.verseText}”</Text> : null}
+      <Text variant="subhead" color={palette.green600}>{item.verse}</Text>
+    </View>
+  );
+}
+
+function CommentSection({ item }: { item: Renungan }) {
+  const { user, addRenunganComment } = useApp();
+  const [text, setText] = useState('');
+  const alreadyCommented = item.comments.some((c) => c.userId === user?.id);
+
+  function submit() {
+    if (!text.trim()) return;
+    addRenunganComment(item.id, text.trim());
+    setText('');
+  }
+
+  return (
+    <View style={{ gap: space.sm }}>
+      {item.comments.map((c) => (
+        <Text key={c.id} variant="callout" color={palette.ink600}>
+          <Text variant="callout" weight="PlusJakartaSans_700Bold">{c.memberName}</Text> {c.text}
+        </Text>
+      ))}
+      {alreadyCommented ? (
+        <Text variant="footnote" color={colors.textTertiary}>Kamu sudah memberi komentar di renungan ini.</Text>
+      ) : (
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.sm }}>
+          <View style={{ flex: 1 }}>
+            <TextField value={text} onChangeText={setText} placeholder="Tulis komentar… (1x per orang)" accessibilityLabel="Tulis komentar"
+              returnKeyType="send" onSubmitEditing={submit} />
+          </View>
+          <Button label="Kirim" onPress={submit} disabled={!text.trim()} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+function ActionBar({ item }: { item: Renungan }) {
+  const { user, renunganLikedIds, toggleRenunganLike } = useApp();
+  const liked = (user ? renunganLikedIds[user.id] ?? [] : []).includes(item.id);
+
+  function share() {
+    void shareText(`${item.title}\n${item.verse}\n\nRenungan harian Shema — Temu Firman`);
+  }
+
+  const tint = liked ? colors.link : colors.textSecondary;
+  const rowStyle = { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 } as const;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xl }}>
+      <PressableScale onPress={() => toggleRenunganLike(item.id)} haptic accessibilityLabel={liked ? `Batal suka, ${item.likes} suka` : `Suka, ${item.likes} suka`}
+        accessibilityState={{ selected: liked }} style={rowStyle}>
+        <Heart size={18} color={tint} fill={liked ? colors.link : 'none'} />
+        <Text variant="subhead" color={tint}>{item.likes}</Text>
+      </PressableScale>
+      <View accessible accessibilityLabel={`${item.comments.length} komentar`} style={rowStyle}>
+        <MessageCircle size={18} color={colors.textSecondary} />
+        <Text variant="subhead" color={colors.textSecondary}>{item.comments.length}</Text>
+      </View>
+      <PressableScale onPress={share} accessibilityLabel="Bagikan renungan" style={rowStyle}>
+        <Share2 size={18} color={colors.textSecondary} />
+        <Text variant="subhead" color={colors.textSecondary}>Bagikan</Text>
+      </PressableScale>
+    </View>
+  );
+}
+
+function MarkDoneButton({ item, reachedEnd }: { item: Renungan; reachedEnd: boolean }) {
+  const { user, bibleReadingCheckins, markSaatTeduhDone } = useApp();
+  const done = bibleReadingCheckins.some((c) => c.userId === user?.id && c.date === item.date);
+  if (done) return <Button label="Sudah selesai saat teduh hari ini" variant="success" icon={CheckCircle2} block disabled />;
+  if (!reachedEnd) return <Button label="Baca sampai selesai untuk menandai" variant="secondary" icon={Lock} block disabled />;
+  return <Button label="Tandai Selesai Saat Teduh" icon={CheckCircle2} block onPress={markSaatTeduhDone} />;
+}
+
+/** Full renungan: verse, illustration, audio chip, text, prayer guide, actions, comments. */
+export function RenunganDetail({ item, isToday, reachedEnd = false, onEndOffset }: Props) {
+  const [playing, setPlaying] = useState(false);
+  const rootY = useRef<number | null>(null);
+  const markerY = useRef<number | null>(null);
+
+  const report = () => {
+    if (rootY.current !== null && markerY.current !== null) onEndOffset?.(rootY.current + markerY.current);
+  };
+
+  return (
+    <KeyboardAvoidingView
+      behavior={KEYBOARD_BEHAVIOR}
+      onLayout={(e) => { rootY.current = e.nativeEvent.layout.y; report(); }}
+      style={{ gap: space.md }}
+    >
+      <Text variant="footnote" color={colors.textTertiary}>{formatLongDate(item.date)}</Text>
+      <VerseBlock item={item} />
+      <View accessibilityLabel={item.image?.caption || 'Ilustrasi renungan'} style={{ height: 160, borderRadius: radius.md, backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center', gap: space.sm }}>
+        <ImageIcon size={28} color={colors.textSecondary} />
+        <Text variant="footnote" color={colors.textSecondary}>{item.image?.caption || 'Ilustrasi renungan'}</Text>
+      </View>
+      <PressableScale onPress={() => setPlaying((v) => !v)} accessibilityLabel={playing ? 'Hentikan audio renungan' : item.audioLabel} accessibilityState={{ selected: playing }}
+        style={{ alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border }}>
+        <Volume2 size={16} color={colors.textSecondary} />
+        <Text variant="subhead" color={colors.textSecondary}>{playing ? 'Memutar renungan…' : item.audioLabel}</Text>
+      </PressableScale>
+      <View style={{ gap: space.md }}>
+        {item.text.map((p) => <Text key={p} variant="body" color={palette.ink600}>{p}</Text>)}
+      </View>
+      <View onLayout={(e) => { markerY.current = e.nativeEvent.layout.y; report(); }} />
+      <View style={{ backgroundColor: colors.separator, borderRadius: radius.sm, padding: space.md, gap: 4 }}>
+        <Text variant="overline" color={colors.textTertiary}>Penuntun Doa</Text>
+        <Text variant="callout" color={palette.ink600}>{item.prayerGuide}</Text>
+      </View>
+      <Divider />
+      <ActionBar item={item} />
+      <Divider />
+      <CommentSection item={item} />
+      {isToday ? <MarkDoneButton item={item} reachedEnd={reachedEnd} /> : null}
+    </KeyboardAvoidingView>
+  );
+}

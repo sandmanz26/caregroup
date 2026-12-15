@@ -43,19 +43,20 @@ function AnnouncementsCard() {
     <>
       <Card>
         <SectionTitle>Pengumuman</SectionTitle>
-        <ul className="flex flex-col divide-y divide-ink-100">
+        <ul className="-my-1 flex flex-col divide-y divide-ink-100">
           {announcements.map((a) => (
-            <li key={a.id} className="first:pt-0 last:pb-0">
+            <li key={a.id}>
               <button
                 type="button"
                 onClick={() => setSelected(a)}
-                className="w-full py-3 text-left first:pt-0 last:pb-0 hover:bg-ink-50"
+                className="flex w-full items-center gap-3 py-3.5 text-left"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-medium text-ink-900">{a.title}</p>
-                  <Badge color="brand">{formatShortDate(a.date)}</Badge>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold text-brand-600">{formatShortDate(a.date)}</p>
+                  <p className="mt-0.5 font-semibold leading-snug text-ink-900">{a.title}</p>
+                  <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-ink-500">{a.body}</p>
                 </div>
-                <p className="mt-1 text-sm text-ink-500">{a.body}</p>
+                <ChevronRight size={18} className="shrink-0 text-ink-300" />
               </button>
             </li>
           ))}
@@ -207,6 +208,26 @@ function AttendanceReminderCard() {
 }
 
 // Warta Jemaat → Contact Us → Q&A (di bawah Contact Us) → Kegiatan CG Terbaru.
+// Baris kontak ala aplikasi mobile: nama, peran, nomor di kiri; tombol telepon bulat di kanan.
+function ContactRow({ name, role, phone }) {
+  return (
+    <li className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold leading-snug text-ink-900">{name}</p>
+        <p className="text-xs leading-snug text-ink-400">{role}</p>
+        <p className="mt-1 text-sm font-semibold tabular-nums text-brand-600">{phone}</p>
+      </div>
+      <a
+        href={`tel:${phone}`}
+        aria-label={`Telepon ${name}`}
+        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-good-100 text-good-500"
+      >
+        <Phone size={19} />
+      </a>
+    </li>
+  )
+}
+
 function ChurchInfoSection() {
   const { myCareGroup } = useApp()
   const leader = myCareGroup?.members.find((m) => m.role === 'Leader')
@@ -227,27 +248,9 @@ function ChurchInfoSection() {
       <Card>
         <SectionTitle>Contact Us</SectionTitle>
         <ul className="flex flex-col divide-y divide-ink-100">
-          {leader && (
-            <li className="flex items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0">
-              <div>
-                <p className="text-sm font-medium text-ink-900">{leader.name}</p>
-                <p className="text-xs text-ink-400">Leader Care Group Kamu</p>
-              </div>
-              <a href={`tel:${leader.phone}`} className="flex items-center gap-1.5 text-sm font-medium text-brand-600">
-                <Phone size={14} /> {leader.phone}
-              </a>
-            </li>
-          )}
+          {leader && <ContactRow name={leader.name} role="Leader Care Group Kamu" phone={leader.phone} />}
           {churchContacts.map((c) => (
-            <li key={c.name} className="flex items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0">
-              <div>
-                <p className="text-sm font-medium text-ink-900">{c.name}</p>
-                <p className="text-xs text-ink-400">{c.role}</p>
-              </div>
-              <a href={`tel:${c.phone}`} className="flex items-center gap-1.5 text-sm font-medium text-brand-600">
-                <Phone size={14} /> {c.phone}
-              </a>
-            </li>
+            <ContactRow key={c.name} name={c.name} role={c.role} phone={c.phone} />
           ))}
         </ul>
       </Card>

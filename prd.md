@@ -275,6 +275,13 @@ Prayer wall: submit a request (name optional → "Anonim"), category, browse
 others' requests, "Doakan" button increments a prayed-count once per viewer
 per request.
 
+**Mobile (`mobile/`) refinement (Decision Log #24):** the form has a
+**"Kirim sebagai anonim" toggle, on by default**; an anonymous request never
+stores the author's name and the list shows "Anonim". Each request also
+records the author's Care Group (`careGroupId`). Visibility is unchanged —
+Super Admin and Coach only (the route is guarded in the app; the server must
+enforce it). The list is virtualised and has an empty state.
+
 ### 5.6 Jadwal (`/jadwal`) — staff-only nav for now
 Church-wide event schedule (Ibadah, Care Group, Coaching, Training, Acara
 Khusus), filterable by category, grouped by date.
@@ -836,6 +843,18 @@ asked, what was decided, why.
     ikon Home/Profil. Lo-fi `/lofi/` tidak diubah. Menunggu konfirmasi bahwa
     susunan tab ini dipakai untuk build React Native.
 
+24. **Mobile (`mobile/`): route guards, one-time passwords, anonymous
+    prayers** (2026-12-10). (a) Deep links respect the nav rules of §4:
+    `/admin` and `/jadwal` redirect Anggota to Home, `/doa` redirects everyone
+    except Super Admin and Coach, and the Presensi tab redirects non-members
+    to `/presensi-pelayanan`. These are UX guards only; server-side RBAC is
+    mandatory (`mobile/SECURITY.md`). (b) A generated temporary password is
+    shown once, masked, with "Tampilkan"/"Salin", and disappears after 60 s,
+    on backgrounding and on leaving the screen. (c) Prayer anonymity as in
+    §5.5. No conflict with Decision Log #6/#15 — they are the source of the
+    guard rules. Copy term fixed to "Kata sandi" (the web hi-fi still says
+    "kode sandi" in places; not changed here).
+
 ## 8. Pages That Must Handle "No Care Group" Gracefully
 
 **No longer a normal onboarding path** as of Decision Log #12 — every
@@ -911,7 +930,8 @@ pertumbuhan lainnya digabung semua CG jadi satu angka, tidak per-CG).
 
 - Real backend / persistence beyond `localStorage` (this is a lo-fi,
   frontend-only prototype by explicit original request).
-- Real authentication/security (plaintext demo passwords, no OTP).
+- Real authentication/security. (Mobile app: passwords are stored only as salted hashes and data is
+  encrypted at rest — see `mobile/SECURITY.md` — but server-side auth, RBAC and OTP remain out of scope.)
 - Real audio playback for Baca Alkitab (UI affordance only).
 - The church's public marketing website / SDA info landing page.
 - Push notifications, WA integration, or any external messaging.

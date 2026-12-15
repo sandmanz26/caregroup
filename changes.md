@@ -12,6 +12,83 @@
 
 ---
 
+## 2026-12-15 — Serah terima (HANDOVER.md) + dokumen design sign-off
+
+- **`HANDOVER.md` baru di root**: peta repo, proses kerja wajib, status tiap bagian (lo-fi, hi-fi,
+  mock, sign-off, mobile), keputusan klien yang tertunda, temuan, blocker build mobile (Xcode 26.2,
+  jaringan memblokir Gradle/Maven) beserta catatan lingkungan, server preview, langkah berikutnya.
+- **`design-signoff/`** (dibuat 6–14 Des, baru di-commit sekarang): `index.html` + 95+52 screenshot
+  mobile hi-fi, PDF berwarna 70 hlm, hitam-putih 70 hlm, dan **hitam-putih ringkas 21 hlm untuk
+  dicetak**. Tiap layar memuat Tujuan, Interaksi, Fungsi & aturan bisnis; ada ringkasan per peran,
+  matriks hak akses, keputusan terbuka a–e, temuan 1–10. Lembar tanda tangan hanya **Tim SDA GKI
+  Gejayan** dan **Developer**. Skrip pembuat ulang di `design-signoff/print/` dan `capture.mjs`.
+- **`mobile/`** (dibangun 9–10 Des, baru di-commit sekarang): lihat entri 2026-12-10 di bawah dan
+  `mobile/README.md`. Belum pernah dijalankan di perangkat.
+
+---
+
+## 2026-12-10 (2) — Mobile (`mobile/`): perbaikan temuan audit
+
+- **Konfigurasi**: `react-native-worklets` (peer reanimated 4), `expo-clipboard`, `react-dom`; `metro.config.js`
+  hanya memakai `node_modules` proyek mobile (parent diblokir lewat `blockList`), Jest `roots`/`moduleDirectories`,
+  `expo.autolinking.searchPaths` → `npx expo-doctor` 20/20. Channel EAS dihapus (butuh akun EAS untuk
+  `expo-updates`); `android.blockedPermissions` untuk izin yang tak dipakai.
+- **Error handling**: `ErrorBoundary` (layar "Coba lagi") di layout root dan `(app)`; error font → font sistem;
+  timeout startup 8 dtk agar splash tak menggantung.
+- **Guard peran**: `RequireRole` + `ROUTE_ROLES` (`src/domain/logic/access.ts`) untuk `/admin`, `/jadwal`, `/doa`,
+  tab Presensi; `PresensiScreen` menerima `inStack` dari dua route wrapper.
+- **Kata sandi sekali-pakai**: `OneTimeSecret` (tersamarkan, Tampilkan/Salin, hilang 60 dtk / background / unmount,
+  clipboard dibersihkan) di Buat User, Pendaftar Baru, dan Naikkan ke Kandidat Leader.
+- **Pokok doa**: `careGroupId` + `isAnonymous` (skema persistence v3 + migrasi), toggle "Kirim sebagai anonim"
+  (default aktif), tampilan "Anonim", FlatList + empty state.
+- **Input**: `TextField` default `maxLength` (200/1000), trim saat submit, validasi Nomor WA inline, tanggal lahir
+  divalidasi kalender sungguhan (tolak 02-30) lewat validator bersama.
+- **Duplikasi**: komponen kehadiran digabung di `features/shared/attendance/` (`canEdit`, simpan catatan
+  ter-debounce); aturan bisnis pindah ke `src/domain/logic` (ulang tahun 30 hari, `isMemberStage`,
+  `latestIncompleteMeeting`, `greetingName`, `nextMilestoneEvent`, `canApplyForPelayanan`, `dateOptions`) + tes.
+- **Tipe/performa/token/a11y**: `SelectField<T>` generik, `AppHref` bertipe; daftar Peserta (SectionList) dan
+  Anggota (FlatList) divirtualisasi, `home/cards` dipecah per kartu; token `onPrimary`/`glass`/`primaryGradient`;
+  Sheet hitSlop ≥44pt, StatusBar deklaratif, perilaku keyboard Android; istilah "Kata sandi" seragam.
+
+---
+
+## 2026-12-10 — Mobile (`mobile/`): keamanan & kesiapan produksi
+
+Aplikasi mobile menyimpan data pribadi anggota, jadi penyimpanan dan autentikasi diperkeras
+(detail: `mobile/SECURITY.md`):
+- **Penyimpanan terenkripsi**: `expo-sqlite` + SQLCipher; kunci 256-bit di SecureStore
+  (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`). Payload lama AsyncStorage dimigrasikan sekali lalu dihapus.
+- **Kredensial**: tidak ada kata sandi plaintext di state; hash SHA-256 bergaram + iterasi + pepper
+  (pengganti sementara sampai ada auth server). `loginDemo(userId)` hanya ada saat mode demo.
+- **Sesi & login**: sesi di SecureStore, idle timeout 30 menit, 5 gagal masuk → kunci 60 detik,
+  pesan galat generik, Nomor WA dinormalisasi, kebijakan sandi baru (min. 8, huruf + angka),
+  validator terpusat di `src/domain/validation.ts`.
+- **Mode demo** (`extra.demoMode`, `SHEMA_DEMO_MODE=false` di EAS production): menyembunyikan daftar akun
+  demo dan "Reset data demo".
+- **Privasi**: tampilan disamarkan di app switcher (iOS), FLAG_SECURE (Android) saat masuk non-demo.
+- **Offline**: banner offline, outbox perubahan terenkripsi + `SyncService` (saat ini hanya lokal),
+  jumlah perubahan tertunda di Pengaturan; tel:/Share gagal dengan pesan jelas.
+- Log: `src/platform/log.ts` (no-op di rilis). Unit test untuk validator, hash, throttling, sesi, outbox, migrasi.
+
+Perubahan perilaku yang terlihat: pembuatan akun (Buat User, setujui pendaftar, naikkan ke Kandidat
+Leader) kini asinkron; kata sandi baru minimal 8 karakter (huruf + angka).
+
+---
+
+## 2026-10-22 (2) — Hi-fi React: rapikan Pengumuman, Contact Us, dan form
+
+Masukan dari tangkapan layar (tiga bagian tidak rapi):
+- **Pengumuman**: baris daftar gaya mobile — tanggal kecil di atas judul,
+  isi dipotong 2 baris, chevron di kanan, jarak antar-baris lega. `Badge`
+  tidak lagi pecah ke dua baris (`whitespace-nowrap`).
+- **Contact Us**: komponen `ContactRow` — nama, peran, dan nomor di kiri;
+  tombol telepon bulat hijau 44pt di kanan (nomor tidak terpotong lagi).
+- **Form**: di layar ponsel semua grid `sm:grid-cols-2` jadi satu kolom;
+  `select` rata kiri dengan padding sama seperti input dan chevron sendiri
+  (tidak terpotong "Pilih Care Grou…").
+
+---
+
 ## 2026-10-22 — Hi-fi React (`hifi/`, URL utama) terasa seperti aplikasi mobile
 
 Masukan: "UI masih kaku seperti apps dari website, mau lebih ke UI mobile apps".

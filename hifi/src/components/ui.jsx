@@ -32,7 +32,7 @@ const badgeColors = {
 
 export function Badge({ children, color = 'ink' }) {
   return (
-    <span className={`inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-semibold ${badgeColors[color] || badgeColors.ink}`}>
+    <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-semibold ${badgeColors[color] || badgeColors.ink}`}>
       {children}
     </span>
   )

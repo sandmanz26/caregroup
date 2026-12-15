@@ -1,0 +1,405 @@
+{
+ "manifest": {
+  "auth-01-login": {
+   "full": false,
+   "docHeight": 844
+  },
+  "auth-02-login-error": {
+   "full": false,
+   "docHeight": 844
+  },
+  "auth-03-register": {
+   "full": false,
+   "docHeight": 844
+  },
+  "auth-04-register-error": {
+   "full": false,
+   "docHeight": 844
+  },
+  "auth-05-register-sukses": {
+   "full": false,
+   "docHeight": 844
+  },
+  "member-01-home": {
+   "full": false,
+   "docHeight": 2788
+  },
+  "member-02-home-full": {
+   "full": true,
+   "docHeight": 2788
+  },
+  "member-03-home-notifikasi": {
+   "full": false,
+   "docHeight": 2788
+  },
+  "member-04-home-streak": {
+   "full": false,
+   "docHeight": 2788
+  },
+  "member-05-home-keluar": {
+   "full": false,
+   "docHeight": 2788
+  },
+  "member-06-journey-rooted": {
+   "full": false,
+   "docHeight": 2788
+  },
+  "member-06-journey-branching": {
+   "full": false,
+   "docHeight": 2788
+  },
+  "member-06-journey-growing": {
+   "full": false,
+   "docHeight": 2788
+  },
+  "member-06-journey-fruitful": {
+   "full": false,
+   "docHeight": 2788
+  },
+  "member-06-journey-carousel-geser": {
+   "full": false,
+   "docHeight": 2788
+  },
+  "member-07-pengumuman-sheet": {
+   "full": false,
+   "docHeight": 2788
+  },
+  "member-08-home-qa": {
+   "full": false,
+   "docHeight": 2916
+  },
+  "member-10-komsel": {
+   "full": false,
+   "docHeight": 844
+  },
+  "member-10-komsel-full": {
+   "full": true,
+   "docHeight": 844
+  },
+  "member-11-komsel-info": {
+   "full": false,
+   "docHeight": 844
+  },
+  "member-11-komsel-jobdesk": {
+   "full": false,
+   "docHeight": 844
+  },
+  "member-11-komsel-anggota": {
+   "full": false,
+   "docHeight": 844
+  },
+  "member-11-komsel-kehadiran": {
+   "full": false,
+   "docHeight": 844
+  },
+  "member-11-komsel-pertumbuhan": {
+   "full": false,
+   "docHeight": 844
+  },
+  "member-11-komsel-materi": {
+   "full": false,
+   "docHeight": 844
+  },
+  "member-11-komsel-materi-terbuka": {
+   "full": false,
+   "docHeight": 844
+  },
+  "member-11-komsel-anggota-via-ketuk": {
+   "full": false,
+   "docHeight": 844
+  },
+  "member-20-temu-firman": {
+   "full": false,
+   "docHeight": 2313
+  },
+  "member-20-temu-firman-full": {
+   "full": true,
+   "docHeight": 2313
+  },
+  "member-21-temu-firman-akhir": {
+   "full": false,
+   "docHeight": 2313
+  },
+  "member-22-renungan-sebelumnya-sheet": {
+   "full": false,
+   "docHeight": 2313
+  },
+  "member-22-renungan-sebelumnya-sheet-akhir": {
+   "full": false,
+   "docHeight": 2313
+  },
+  "member-30-profil": {
+   "full": false,
+   "docHeight": 1030
+  },
+  "member-30-profil-full": {
+   "full": true,
+   "docHeight": 1030
+  },
+  "member-31-profil-info-lengkap": {
+   "full": false,
+   "docHeight": 1443
+  },
+  "member-31-profil-info-lengkap-full": {
+   "full": true,
+   "docHeight": 1443
+  },
+  "member-40-pengaturan": {
+   "full": false,
+   "docHeight": 1433
+  },
+  "member-40-pengaturan-full": {
+   "full": true,
+   "docHeight": 1433
+  },
+  "member-41-pengaturan-validasi-sandi": {
+   "full": false,
+   "docHeight": 1443
+  },
+  "member-42-pengaturan-font-besar": {
+   "full": false,
+   "docHeight": 1566
+  },
+  "member-50-tentang": {
+   "full": false,
+   "docHeight": 2193
+  },
+  "member-50-tentang-full": {
+   "full": true,
+   "docHeight": 2193
+  },
+  "member-60-presensi": {
+   "full": false,
+   "docHeight": 844
+  },
+  "member-60-presensi-full": {
+   "full": true,
+   "docHeight": 844
+  },
+  "member-61-presensi-tercatat": {
+   "full": false,
+   "docHeight": 844
+  },
+  "leader-01-home": {
+   "full": false,
+   "docHeight": 2960
+  },
+  "leader-02-home-full": {
+   "full": true,
+   "docHeight": 2960
+  },
+  "leader-03-home-notifikasi": {
+   "full": false,
+   "docHeight": 2960
+  },
+  "leader-10-komsel-kehadiran-editable": {
+   "full": false,
+   "docHeight": 844
+  },
+  "leader-20-admin-peserta": {
+   "full": false,
+   "docHeight": 1768
+  },
+  "leader-20-admin-peserta-full": {
+   "full": true,
+   "docHeight": 1768
+  },
+  "leader-21-admin-kehadiran": {
+   "full": false,
+   "docHeight": 1516
+  },
+  "leader-21-admin-kehadiran-full": {
+   "full": true,
+   "docHeight": 1516
+  },
+  "leader-22-admin-profil": {
+   "full": false,
+   "docHeight": 891
+  },
+  "leader-22-admin-profil-full": {
+   "full": true,
+   "docHeight": 891
+  },
+  "leader-23-admin-statistik": {
+   "full": false,
+   "docHeight": 892
+  },
+  "leader-23-admin-statistik-full": {
+   "full": true,
+   "docHeight": 892
+  },
+  "leader-24-admin-pengajuan": {
+   "full": false,
+   "docHeight": 844
+  },
+  "leader-24-admin-pengajuan-full": {
+   "full": true,
+   "docHeight": 844
+  },
+  "leader-25-admin-presensi": {
+   "full": false,
+   "docHeight": 930
+  },
+  "leader-25-admin-presensi-full": {
+   "full": true,
+   "docHeight": 930
+  },
+  "leader-26-admin-jadwal": {
+   "full": false,
+   "docHeight": 1011
+  },
+  "leader-26-admin-jadwal-full": {
+   "full": true,
+   "docHeight": 1011
+  },
+  "leader-27-admin-khusus": {
+   "full": false,
+   "docHeight": 844
+  },
+  "leader-27-admin-khusus-full": {
+   "full": true,
+   "docHeight": 844
+  },
+  "leader-30-admin-peserta-detail": {
+   "full": false,
+   "docHeight": 1918
+  },
+  "leader-40-jadwal": {
+   "full": false,
+   "docHeight": 1665
+  },
+  "leader-40-jadwal-full": {
+   "full": true,
+   "docHeight": 1665
+  },
+  "superadmin-01-home": {
+   "full": false,
+   "docHeight": 1846
+  },
+  "superadmin-02-home-full": {
+   "full": true,
+   "docHeight": 1846
+  },
+  "superadmin-03-home-notifikasi": {
+   "full": false,
+   "docHeight": 1846
+  },
+  "superadmin-20-admin-renungan": {
+   "full": false,
+   "docHeight": 1296
+  },
+  "superadmin-20-admin-renungan-full": {
+   "full": true,
+   "docHeight": 1296
+  },
+  "superadmin-21-admin-komsel": {
+   "full": false,
+   "docHeight": 1557
+  },
+  "superadmin-21-admin-komsel-full": {
+   "full": true,
+   "docHeight": 1557
+  },
+  "superadmin-22-admin-peserta": {
+   "full": false,
+   "docHeight": 1948
+  },
+  "superadmin-22-admin-peserta-full": {
+   "full": true,
+   "docHeight": 1948
+  },
+  "superadmin-23-admin-user": {
+   "full": false,
+   "docHeight": 1388
+  },
+  "superadmin-23-admin-user-full": {
+   "full": true,
+   "docHeight": 1388
+  },
+  "superadmin-24-admin-pengajuan": {
+   "full": false,
+   "docHeight": 844
+  },
+  "superadmin-24-admin-pengajuan-full": {
+   "full": true,
+   "docHeight": 844
+  },
+  "superadmin-25-admin-rekap": {
+   "full": false,
+   "docHeight": 921
+  },
+  "superadmin-25-admin-rekap-full": {
+   "full": true,
+   "docHeight": 921
+  },
+  "superadmin-26-admin-event": {
+   "full": false,
+   "docHeight": 1723
+  },
+  "superadmin-26-admin-event-full": {
+   "full": true,
+   "docHeight": 1723
+  },
+  "superadmin-27-admin-coaching": {
+   "full": false,
+   "docHeight": 1041
+  },
+  "superadmin-27-admin-coaching-full": {
+   "full": true,
+   "docHeight": 1041
+  },
+  "superadmin-40-doa": {
+   "full": false,
+   "docHeight": 888
+  },
+  "superadmin-40-doa-full": {
+   "full": true,
+   "docHeight": 888
+  },
+  "superadmin-41-doa-form": {
+   "full": false,
+   "docHeight": 1267
+  },
+  "coach-01-home": {
+   "full": false,
+   "docHeight": 1282
+  },
+  "coach-02-home-full": {
+   "full": true,
+   "docHeight": 1282
+  },
+  "coach-31-temu-firman-terbuka-tandai": {
+   "full": false,
+   "docHeight": 2315
+  },
+  "coach-20-admin-cg": {
+   "full": false,
+   "docHeight": 844
+  },
+  "coach-20-admin-cg-full": {
+   "full": true,
+   "docHeight": 844
+  },
+  "coach-21-admin-jadwal": {
+   "full": false,
+   "docHeight": 1238
+  },
+  "coach-21-admin-jadwal-full": {
+   "full": true,
+   "docHeight": 1238
+  },
+  "coach-22-admin-statistik": {
+   "full": false,
+   "docHeight": 1000
+  },
+  "coach-22-admin-statistik-full": {
+   "full": true,
+   "docHeight": 1000
+  },
+  "coach-30-temu-firman": {
+   "full": false,
+   "docHeight": 2313
+  }
+ },
+ "failures": []
+}

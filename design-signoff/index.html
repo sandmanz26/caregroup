@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Persetujuan Desain Hi-fi v3.2 &middot; Shema Care Group App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>:root{--ink:#0A1B40;--ink2:#2B3A5C;--mut:#5B6985;--line:#DCE3EE;--bg:#F4F7FB;--card:#fff;--blue:#0A74D9;--blue2:#075FB6;--green:#2A8F0A;--orange:#EE8800;--red:#C42E18;--purple:#6A1FB4;--teal:#0A8A86}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:15px;-webkit-font-smoothing:antialiased}
+a{color:var(--blue2)}
+code{background:#E9EFF8;padding:1px 6px;border-radius:5px;font-size:.88em}
+.topnav{position:sticky;top:0;z-index:20;display:flex;gap:6px;align-items:center;overflow-x:auto;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 24px;white-space:nowrap}
+.topnav b{margin-right:12px;font-weight:800}
+.topnav a{text-decoration:none;color:var(--mut);font-weight:600;font-size:13px;padding:6px 12px;border-radius:999px}
+.topnav a:hover{background:#E9EFF8;color:var(--ink)}
+main{max-width:1180px;margin:0 auto;padding:0 24px 80px}
+/* cover */
+.cover{margin:28px 0 8px;border-radius:32px;color:#fff;padding:64px 56px;background:radial-gradient(700px 380px at 90% -10%,rgba(255,161,3,.45),transparent 65%),radial-gradient(600px 400px at 0% 110%,rgba(47,200,194,.35),transparent 60%),linear-gradient(150deg,#0A74D9,#054A91 70%,#0A1B40)}
+.cover .logo{width:112px;height:112px;object-fit:contain;background:#fff;border-radius:28px;padding:10px;margin-bottom:28px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:12px;font-weight:700;color:#FFD278;margin:0}
+.cover h1{font-size:54px;line-height:1.05;font-weight:800;letter-spacing:-.03em;margin:10px 0 8px}
+.cover .sub{font-size:19px;opacity:.9;margin:0 0 32px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:0 0 28px}
+.meta div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:14px 16px}
+.meta dt{font-size:11px;text-transform:uppercase;letter-spacing:.1em;opacity:.75;font-weight:700}
+.meta dd{margin:4px 0 0;font-weight:600}
+.links{display:flex;gap:12px;flex-wrap:wrap}
+.links a{color:#0A1B40;background:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:999px;font-size:14px}
+.cover-note{font-size:13px;opacity:.85;max-width:720px;margin:24px 0 0}
+/* sections */
+.sec{padding-top:64px}
+.sec-head{display:flex;gap:18px;align-items:flex-start;margin-bottom:22px}
+.num{flex:none;width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#3B9BEF,#0A62C4);color:#fff;font-weight:800;font-size:22px;display:grid;place-items:center;box-shadow:0 6px 16px -6px rgba(10,98,196,.6)}
+.sec h2{margin:0;font-size:32px;letter-spacing:-.02em;line-height:1.15}
+.lead{margin:6px 0 0;color:var(--mut);max-width:760px}
+h3.grp{font-size:20px;margin:44px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--line);letter-spacing:-.01em}
+.toc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px;counter-reset:t}
+.toc li{counter-increment:t;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column}
+.toc li::before{content:counter(t);float:left;font-weight:800;color:var(--blue)}
+.toc a{font-weight:700;text-decoration:none;color:var(--ink)}
+.toc span{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 28px;margin-bottom:20px;box-shadow:0 1px 2px rgba(10,27,64,.04),0 8px 24px -16px rgba(10,27,64,.18)}
+.card h3{margin:0 0 12px;font-size:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.grid2 .card{margin:0}
+.grid2.tight{gap:28px;margin:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.small{font-size:13.5px;color:var(--ink2)}
+.ratio{display:flex;height:54px;border-radius:14px;overflow:hidden;border:1px solid var(--line);font-size:12.5px;font-weight:700;margin:6px 0 10px}
+.ratio span{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 6px}
+.swatches{width:100%;border-collapse:collapse;margin:8px 0}
+.swatches td{padding:7px 8px;border-top:1px solid var(--line);font-size:14px;vertical-align:middle}
+.swatches td:first-child{width:46px}
+.swatches i{display:block;width:34px;height:34px;border-radius:30%;box-shadow:0 3px 8px -3px rgba(0,0,0,.4)}
+.type-sample{font-size:40px;font-weight:800;letter-spacing:-.025em;margin:4px 0 10px}
+table.plain{width:100%;border-collapse:collapse;font-size:14px}
+table.plain th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:8px 10px;border-bottom:2px solid var(--line)}
+table.plain td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+table.plain.compact td,table.plain.compact th{padding:7px 8px;font-size:13.5px}
+.t1{font-size:24px;font-weight:800}.t2{font-size:17px;font-weight:700}.t3{font-size:15px}.t4{font-size:12px;color:var(--mut)}
+ul{padding-left:20px;margin:6px 0}
+li{margin:5px 0}
+.note{background:#EAF3FD;border:1px solid #B4D5F6;border-radius:14px;padding:12px 16px;font-size:14px;color:#054A91}
+/* screens */
+.screen{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px 28px;margin:0 0 26px;box-shadow:0 1px 2px rgba(10,27,64,.04),0 10px 30px -20px rgba(10,27,64,.25)}
+.screen>header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.screen h3{margin:0;font-size:21px;letter-spacing:-.01em}
+.route{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#E9EFF8;color:var(--ink2);padding:4px 10px;border-radius:999px}
+.shots{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start;padding:22px;background:linear-gradient(180deg,#EEF3FA,#E3EBF6);border-radius:18px;margin-bottom:20px}
+.phone{margin:0;width:236px;flex:none}
+.phone .frame{border-radius:28px;padding:5px;background:#0A1B40;box-shadow:0 14px 30px -12px rgba(10,27,64,.55)}
+.phone img{display:block;width:100%;height:auto;border-radius:23px;background:#fff}
+.shots.full{margin-top:-8px}
+.fullhead{flex:0 0 100%;margin:0;font-size:12px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.08em}
+.phone figcaption{text-align:center;font-size:12.5px;font-weight:600;color:var(--ink2);margin-top:8px;line-height:1.35}
+.cols{display:grid;grid-template-columns:1fr 1.25fr;gap:34px}
+.cols h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--blue2)}
+.cols ul{font-size:14px}
+.rolenote{margin:18px 0 0;background:#FFF4E0;border:1px solid #FFD278;border-radius:12px;padding:10px 14px;font-size:13.5px;color:#5A3A00}
+/* decisions */
+.decide{display:grid;gap:14px;margin-bottom:22px}
+.d{display:flex;gap:16px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:18px;padding:18px 22px}
+.d .k{flex:none;width:34px;height:34px;border-radius:50%;background:#FFF4E0;color:#8A5200;font-weight:800;display:grid;place-items:center;text-transform:uppercase}
+.d h4{margin:0 0 4px;font-size:16.5px}.d p{margin:4px 0;font-size:14px}
+.d .ask{font-weight:700;color:var(--blue2)}
+.findings table td:first-child{width:32px;font-weight:800}
+.findings table td:last-child{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--mut);width:28%}
+/* signoff */
+table.sign{width:100%;border-collapse:collapse;margin:16px 0 24px}
+table.sign th{background:#EEF3FA;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:10px;border:1px solid var(--line)}
+table.sign td{border:1px solid var(--line);padding:10px;vertical-align:top;height:112px}
+table.sign td span{display:block;font-size:12.5px;color:var(--mut)}
+table.sign td b+br+span{font-size:12px}
+table.sign td.dec span{color:var(--ink);font-size:13px;margin:3px 0}
+table.sign td:nth-child(1){width:19%}table.sign td:nth-child(3){width:21%}table.sign td:nth-child(4){width:12%}table.sign td:nth-child(5){width:24%}
+.dec-table td{height:40px}.dec-table td:first-child{width:36%}
+.notes div{height:34px;border-bottom:1px solid #9FB0CC}
+footer{text-align:center;color:var(--mut);font-size:12.5px;padding:30px 0 40px}
+h4{font-size:15px}
+.last h4{margin:22px 0 8px}
+
+/* fungsi & aturan bisnis */
+.func{margin-top:18px;background:#F5F9FF;border:1px solid #CFE0F5;border-left:5px solid var(--blue);border-radius:14px;padding:14px 20px 12px}
+.func h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--blue2)}
+.func ul{font-size:14px;margin:0;padding-left:18px}
+.func li{margin:0 0 6px}
+.func table{margin-top:10px;background:#fff}
+.func code{background:#E1EAF6}
+.tbl-wrap{overflow-x:auto}
+table.role{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 0}
+table.role th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);padding:8px 10px;border-bottom:2px solid var(--line);background:#fff}
+table.role td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+table.role td:first-child{font-weight:700;white-space:nowrap}
+table.matrix{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 0}
+table.matrix th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);padding:7px 8px;border-bottom:2px solid var(--line);text-align:center}
+table.matrix th:first-child{text-align:left}
+table.matrix td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:top;text-align:center}
+table.matrix td:first-child{text-align:left;font-weight:600}
+table.matrix td.y{color:var(--green);font-weight:800}
+table.matrix td.n{color:#8A97B0}
+table.matrix small{display:block;font-weight:500;color:var(--mut);font-size:11.5px;line-height:1.3}
+table.matrix tr.grp td{background:#EEF3FA;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--blue2);font-weight:800;text-align:left}
+#ringkasan{padding-top:48px}
+@media (max-width:900px){.grid2,.grid3,.cols{grid-template-columns:1fr}.cover{padding:36px 24px}.cover h1{font-size:38px}main{padding:0 14px 60px}.screen,.card{padding:18px}}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff;font-size:11.5px}
+ .topnav{display:none}
+ main{max-width:none;padding:0}
+ .cover{border-radius:0;min-height:250mm;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .sec{page-break-before:always;padding-top:0}
+ #daftar{page-break-before:avoid}
+ .card,.d,table.sign tr,.shots,.phone,.cols>div,.rolenote{break-inside:avoid;page-break-inside:avoid}
+ .sec-head{break-after:avoid}
+ table.sign td{height:84px}
+ .notes div{height:24px}
+ .notes div:nth-child(n+5){display:none}
+ table.sign td{height:76px}
+ footer{display:none}
+ .sec.last .card{break-inside:auto}
+ .screen{box-shadow:none;margin-bottom:12px}
+ .shots{-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:12px;gap:12px}
+ .phone{width:150px}
+ .phone .frame{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none;padding:3px;border-radius:18px}
+ .phone img{border-radius:15px}
+ .phone figcaption{font-size:9.5px}
+ .cols{gap:18px}.cols ul{font-size:10.5px}
+ .card,.d{box-shadow:none}
+ h3.grp{page-break-after:avoid}
+ .num,.swatches i,.ratio,.rolenote,.note,.d .k{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ a{color:inherit;text-decoration:none}
+ .shots.full{break-inside:auto;page-break-inside:auto;margin-top:-4px}
+ .fullhead{display:none}
+ .func{break-inside:auto;page-break-inside:auto;margin-top:10px;padding:10px 14px 6px;border-radius:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .func ul{font-size:10.5px;padding-left:15px}
+ .func li{margin:0 0 4px;break-inside:avoid}
+ .func h4{font-size:10px;margin-bottom:5px}
+ .func table{font-size:9.5px}
+ #ringkasan{page-break-before:avoid;padding-top:14px}
+ table.role,table.matrix{font-size:9.5px}
+ table.role td,table.matrix td{padding:4px 6px}
+ table.role th,table.matrix th{padding:4px 6px;font-size:9px}
+ table.matrix small{font-size:8.5px}
+ table.matrix tr,table.role tr{break-inside:avoid;page-break-inside:avoid}
+ table.matrix tr.grp td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .screen{break-inside:auto}
+ .screen>header{break-after:avoid;page-break-after:avoid}
+ .screen.short{break-inside:avoid;page-break-inside:avoid}
+ .shots{break-before:avoid}
+ .func h4{break-after:avoid}
+}
+@media print{#ringkasan{break-before:page;page-break-before:always}}
+</style>
+</head>
+<body>
+<nav class="topnav"><b>Shema Care Group</b><a href="#ringkasan">Ringkasan</a><a href="#fondasi">Fondasi</a><a href="#anggota">Anggota</a><a href="#leader">Ketua Komsel</a><a href="#superadmin">Super Admin</a><a href="#coach">Coach</a><a href="#keputusan">Keputusan</a><a href="#signoff">Persetujuan</a></nav>
+<main>
+
+<section class="cover" id="cover">
+  <div class="cover-inner">
+    <img class="logo" src="assets/logo-shema.png" alt="Shema · GKI Gejayan" onerror="this.style.display='none'">
+    <p class="eyebrow">Dokumen Persetujuan Desain</p>
+    <h1>Aplikasi Care Group</h1>
+    <p class="sub">Shema &middot; GKI Gejayan &middot; Tim Sumber Daya Aktifis (SDA)</p>
+    <dl class="meta">
+      <div><dt>Versi desain</dt><dd>Hi-fi v3.2 (React, target aplikasi mobile)</dd></div>
+      <div><dt>Tanggal dokumen</dt><dd>6 Desember 2026</dd></div>
+      <div><dt>Cakupan</dt><dd>Seluruh layar untuk 4 peran: Anggota, Ketua Komsel, Super Admin, Coach (tampilan ponsel 390 &times; 844)</dd></div>
+      <div><dt>Status</dt><dd>Menunggu persetujuan klien</dd></div>
+    </dl>
+    <div class="links">
+      <a href="https://caregroup.vercel.app/">Prototipe hi-fi &rarr; caregroup.vercel.app</a>
+      <a href="https://caregroup.vercel.app/lofi/">Prototipe lo-fi &rarr; caregroup.vercel.app/lofi/</a>
+    </div>
+    <p class="cover-note">Semua tangkapan layar di dokumen ini diambil dari prototipe hi-fi pada lebar ponsel (390 px, kerapatan 2&times;) dengan data contoh. Tanggal &ldquo;hari ini&rdquo; di prototipe dikunci pada <b>13 Agustus 2026</b> agar data konsisten.</p>
+  </div>
+</section>
+<section class="sec" id="daftar"><div class="sec-head"><span class="num">i</span><div><h2>Isi dokumen</h2><p class="lead">Dokumen ini menjadi dasar persetujuan desain sebelum tahap pengembangan aplikasi mobile. Setiap layar kini dilengkapi kotak &ldquo;Fungsi &amp; aturan bisnis&rdquo; yang menjelaskan cara kerja dan aturan di balik fitur.</p></div></div>
+<ol class="toc">
+<li><a href="#ringkasan">Ringkasan fungsional &amp; hak akses</a><span>peran, matriks hak akses, angka kunci</span></li>
+<li><a href="#fondasi">Fondasi desain</a><span>warna, huruf, navigasi, aturan sentuh</span></li>
+<li><a href="#autentikasi">Autentikasi</a><span>masuk dan daftar</span></li>
+<li><a href="#anggota">Peran Anggota</a><span>Home, Program CG, Temu Firman, Presensi, Profil, Pengaturan, Tentang</span></li>
+<li><a href="#leader">Peran Ketua Komsel</a><span>Home, kehadiran, Panel Admin 8 tab, Jadwal</span></li>
+<li><a href="#superadmin">Peran Super Admin</a><span>Home, Panel Admin 8 tab, Doa</span></li>
+<li><a href="#coach">Peran Coach</a><span>Home, Panel Pembinaan 3 tab</span></li>
+<li><a href="#keputusan">Keputusan terbuka &amp; temuan</a><span>butuh konfirmasi klien</span></li>
+<li><a href="#signoff">Lembar persetujuan</a><span>tanda tangan</span></li>
+</ol></section>
+<section class="sec" id="ringkasan"><div class="sec-head"><span class="num">ii</span><div><h2>Ringkasan fungsional &amp; hak akses</h2><p class="lead">Gambaran cepat apa yang dilakukan tiap peran dan siapa boleh melakukan apa. Penjelasan rinci per layar ada pada kotak &ldquo;Fungsi &amp; aturan bisnis&rdquo; di bagian 2&ndash;6.</p></div></div>
+<div class="card"><h3>Ringkasan fungsional per peran</h3><table class="role">
+ <tr><th>Peran</th><th>Dapat melakukan</th><th>Batas penting</th></tr>
+ <tr><td>Anggota</td><td>Membaca Temu Firman dan menandai selesai saat teduh; melihat Program CG (info, jobdesk, anggota, kehadiran, materi); memantau Faithful Journey dan streak; mencatat orang yang diajak; mencatat Presensi Pelayanan sendiri; mengajukan pelayanan (setelah member); mengubah profil, kode sandi, dan ukuran font.</td><td>Tidak dapat mengubah kehadiran, peran, Nomor WA, atau CG sendiri (lewat Leader &rarr; Admin). Pengajuan pelayanan terbuka setelah tahap Member Care Group (hadir 4 pertemuan). Belum punya akses Jadwal dan Doa.</td></tr>
+ <tr><td>Ketua Komsel</td><td>Semua yang dimiliki Anggota, ditambah mengelola CG sendiri lewat Panel Admin: mengisi kehadiran (maks. 14 hari), membuat jadwal pertemuan dan acara khusus, menambah peserta, menaikkan peran satu tahap, meneruskan permintaan pindah CG, meninjau pengajuan pelayanan, mengedit deskripsi CG dan Jobdesk Pengurus, melihat statistik dan presensi pelayanan CG.</td><td>Hanya CG sendiri. Tidak dapat memindahkan anggota atau menetapkan Leader; Kandidat Leader &rarr; Leader hanya oleh Super Admin. Tidak memiliki Doa dan tidak mengajukan pelayanan.</td></tr>
+ <tr><td>Super Admin</td><td>Mengelola seluruh aplikasi: menyetujui pendaftar dan membuat user, memindahkan anggota dan memutuskan permintaan pindah, membuat CG serta menetapkan Leader dan Coach, menambah materi mingguan, event, dan jadwal coaching, meninjau pengajuan semua CG, melihat rekap pelayanan, mengakses Doa dan Jadwal.</td><td>Tidak tergabung di CG (tanpa streak dan Faithful Journey pribadi). Tidak ada fitur hapus user atau membuat ulang kata sandi.</td></tr>
+ <tr><td>Coach</td><td>Membina CG yang ditugaskan: melihat CG binaan dan perannya, membuat jadwal pembinaan (kategori Coaching), melihat statistik gabungan; mengakses Doa dan Jadwal; Temu Firman dan Profil seperti peran lain.</td><td>Hanya baca atas data CG; tidak mengubah anggota atau kehadiran. Satu CG hanya satu Coach. Statistik tingkat digabung, belum per CG.</td></tr>
+</table></div>
+<div class="card"><h3>Matriks hak akses</h3><p class="small" style="margin:0 0 6px">&#10003; = dapat; &ndash; = tidak dapat / tidak tersedia. Keterangan kecil menjelaskan batasnya.</p><table class="matrix"><tr><th>Fitur</th><th>Anggota</th><th>Ketua Komsel</th><th>Super Admin</th><th>Coach</th></tr><tr class="grp"><td colspan="5">Temu Firman &amp; perjalanan pribadi</td></tr><tr><td>Baca renungan, suka, komentar (1&times;/renungan), bagikan</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr><td>Tandai selesai saat teduh (progres Berakar)</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;<small>tanpa notifikasi pengingat</small></td><td class="y">&#10003;</td></tr><tr><td>Faithful Journey &amp; streak</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="n">&ndash;<small>tanpa CG, tanpa streak</small></td><td class="n">&ndash;<small>tanpa CG, tanpa streak</small></td></tr><tr><td>Catat &ldquo;Ajak Orang Baru&rdquo;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="n">&ndash;</td><td class="n">&ndash;</td></tr><tr><td>Presensi Pelayanan sendiri</td><td class="y">&#10003;<small>tab</small></td><td class="y">&#10003;<small>layar tumpuk</small></td><td class="n">&ndash;<small>tanpa CG: keadaan kosong</small></td><td class="n">&ndash;<small>tanpa CG: keadaan kosong</small></td></tr><tr><td>Ajukan Pelayanan</td><td class="y">&#10003;<small>bila sudah member</small></td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="n">&ndash;</td></tr><tr><td>Ubah profil sendiri, kode sandi, ukuran font</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;<small>nama saja</small></td><td class="y">&#10003;<small>nama saja</small></td></tr><tr><td>Ubah Nomor WA / penempatan CG sendiri</td><td class="n">&ndash;<small>via Leader &rarr; Admin</small></td><td class="n">&ndash;<small>via Admin</small></td><td class="n">&ndash;<small>via Admin</small></td><td class="n">&ndash;<small>via Admin</small></td></tr><tr class="grp"><td colspan="5">Care Group</td></tr><tr><td>Lihat Program CG sendiri (info, anggota, materi)</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="n">&ndash;<small>lewat Panel Admin</small></td><td class="n">&ndash;<small>lewat Panel Pembinaan</small></td></tr><tr><td>Lihat kehadiran CG</td><td class="y">&#10003;<small>hanya baca</small></td><td class="y">&#10003;<small>dapat diedit</small></td><td class="n">&ndash;</td><td class="n">&ndash;</td></tr><tr><td>Isi / ubah kehadiran (maks. 14 hari)</td><td class="n">&ndash;</td><td class="y">&#10003;<small>CG sendiri</small></td><td class="n">&ndash;</td><td class="n">&ndash;</td></tr><tr><td>Buat &amp; edit jadwal pertemuan CG, Jadwal Khusus</td><td class="n">&ndash;</td><td class="y">&#10003;<small>CG sendiri</small></td><td class="n">&ndash;</td><td class="n">&ndash;</td></tr><tr><td>Edit deskripsi CG &amp; Jobdesk Pengurus CG</td><td class="n">&ndash;</td><td class="y">&#10003;<small>CG sendiri</small></td><td class="n">&ndash;</td><td class="n">&ndash;</td></tr><tr><td>Tambah peserta ke CG</td><td class="n">&ndash;</td><td class="y">&#10003;<small>CG sendiri</small></td><td class="y">&#10003;<small>CG mana pun</small></td><td class="n">&ndash;</td></tr><tr><td>Naikkan peran satu tahap (sampai Kandidat Leader)</td><td class="n">&ndash;</td><td class="y">&#10003;<small>CG sendiri</small></td><td class="n">&ndash;</td><td class="n">&ndash;</td></tr><tr><td>Tetapkan Leader (Kandidat &rarr; Leader) &amp; Coach per CG</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="y">&#10003;</td><td class="n">&ndash;</td></tr><tr><td>Teruskan / putuskan pindah CG</td><td class="n">&ndash;</td><td class="y">&#10003;<small>meneruskan</small></td><td class="y">&#10003;<small>memindahkan / menolak</small></td><td class="n">&ndash;</td></tr><tr><td>Buat CG baru</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="y">&#10003;</td><td class="n">&ndash;</td></tr><tr class="grp"><td colspan="5">Pendaftaran, pengajuan, pembinaan</td></tr><tr><td>Setujui / tolak pendaftar, buat user</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="y">&#10003;</td><td class="n">&ndash;</td></tr><tr><td>Tinjau pengajuan pelayanan</td><td class="n">&ndash;</td><td class="y">&#10003;<small>CG sendiri</small></td><td class="y">&#10003;<small>semua CG</small></td><td class="n">&ndash;</td></tr><tr><td>Lihat presensi pelayanan</td><td class="n">&ndash;</td><td class="y">&#10003;<small>CG sendiri</small></td><td class="y">&#10003;<small>rekap semua CG</small></td><td class="n">&ndash;</td></tr><tr><td>Statistik tingkat Faithful Journey</td><td class="n">&ndash;</td><td class="y">&#10003;<small>CG sendiri</small></td><td class="n">&ndash;</td><td class="y">&#10003;<small>gabungan CG binaan</small></td></tr><tr><td>Lihat CG binaan &amp; peran anggota</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="y">&#10003;<small>hanya baca</small></td></tr><tr><td>Tambah materi mingguan (tab Renungan)</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="y">&#10003;</td><td class="n">&ndash;</td></tr><tr><td>Buat event / jadwal coaching</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="y">&#10003;<small>semua kategori</small></td><td class="y">&#10003;<small>Coaching</small></td></tr><tr class="grp"><td colspan="5">Akses layar lain</td></tr><tr><td>Layar Jadwal</td><td class="n">&ndash;<small>belum ada akses</small></td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr><td>Pokok Doa</td><td class="n">&ndash;<small>belum ada akses</small></td><td class="n">&ndash;<small>belum ada akses</small></td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr><td>Panel Admin / Pembinaan</td><td class="n">&ndash;</td><td class="y">&#10003;<small>8 tab</small></td><td class="y">&#10003;<small>8 tab</small></td><td class="y">&#10003;<small>3 tab</small></td></tr></table></div>
+<div class="card"><h3>Angka &amp; aturan kunci</h3><table class="role">
+ <tr><th>Aturan</th><th>Nilai</th><th>Dijelaskan pada</th></tr>
+ <tr><td>Ukuran Care Group</td><td>Minimal 4, maksimal 15 anggota; lencana &ldquo;Kekurangan anggota&rdquo; (&lt; 4), &ldquo;Siap membelah&rdquo; (&ge; 15). Bersifat penanda</td><td>3.5</td></tr>
+ <tr><td>Kode Care Group</td><td>KKNN: 2 digit kategori + 2 digit urut (contoh 0101)</td><td>3.5</td></tr>
+ <tr><td>Member Care Group</td><td>Ambang 4 kehadiran; pelayanan terbuka pada tahap Member Care Group</td><td>3.1, 3.7</td></tr>
+ <tr><td>Kunci edit kehadiran</td><td>14 hari setelah tanggal pertemuan</td><td>3.5, 4.1</td></tr>
+ <tr><td>Streak</td><td>Pertemuan CG berturut-turut yang dihadiri; putus di satu absen</td><td>3.1</td></tr>
+ <tr><td>Faithful Journey</td><td>Tingkat berbasis ambang dalam jendela bergulir 30 / 90 / 180 / 365 / 1095 hari; Berbuah = 6 tahap peran</td><td>3.3</td></tr>
+ <tr><td>Temu Firman</td><td>Tandai selesai hanya setelah teks terbaca sampai akhir; komentar 1&times; per akun per renungan</td><td>3.6</td></tr>
+ <tr><td>Kenaikan peran</td><td>Satu tahap setiap kali; Kandidat Leader &rarr; Leader hanya Super Admin</td><td>4.2, 5.2</td></tr>
+ <tr><td>Pendaftaran</td><td>Pending sampai disetujui Super Admin; kata sandi acak 8 karakter, tampil sekali</td><td>2, 5.2</td></tr>
+ <tr><td>Kode sandi</td><td>Minimal 6 karakter; pengubahan memerlukan kode saat ini</td><td>3.7</td></tr>
+ <tr><td>Notifikasi ulang tahun / daftar Anggota</td><td>7 hari (notifikasi) / 30 hari (daftar anggota di Program CG)</td><td>3.2, 3.5</td></tr>
+ <tr><td>Data prototipe</td><td>Data contoh, tersimpan di <i>localStorage</i> perangkat; &ldquo;hari ini&rdquo; dikunci 13 Agustus 2026; tanpa server, push, WA, atau audio sungguhan</td><td>Keputusan d</td></tr>
+</table></div>
+</section><section class="sec " id="fondasi"><div class="sec-head"><span class="num">1</span><div><h2>Fondasi desain</h2><p class="lead">Prinsip visual, navigasi, dan aturan sentuh yang berlaku untuk seluruh layar.</p></div></div>
+<div class="grid2">
+ <div class="card">
+  <h3>Palet warna (60 / 30 / 10)</h3>
+  <div class="ratio"><span style="flex:60;background:#F4F7FB;color:#0A1B40">60% netral</span><span style="flex:30;background:#fff;color:#0A1B40;border-left:1px solid #DCE3EE">30% putih / kartu</span><span style="flex:10;background:#0A74D9;color:#fff">10%</span></div>
+  <p class="small">60% latar abu-biru lembut, 30% permukaan kartu putih dan teks navy, 10% warna aksen fungsional. Satu warna = satu fungsi tetap, diambil dari logo Shema.</p>
+  <table class="swatches">
+   <tr><td><i style="background:linear-gradient(145deg,#3B9BEF,#0A62C4)"></i></td><td><b>Biru</b> #0A74D9</td><td>Aksi utama, Care Group, tautan</td></tr>
+   <tr><td><i style="background:linear-gradient(145deg,#62C23A,#2A8F0A)"></i></td><td><b>Hijau</b> #2A8F0A</td><td>Temu Firman, sukses, hadir</td></tr>
+   <tr><td><i style="background:linear-gradient(145deg,#FFB432,#EE8800)"></i></td><td><b>Oranye</b> #EE8800</td><td>Streak dan Presensi</td></tr>
+   <tr><td><i style="background:linear-gradient(145deg,#F2644E,#C42E18)"></i></td><td><b>Merah</b> #C42E18</td><td>Pelayanan</td></tr>
+   <tr><td><i style="background:linear-gradient(145deg,#A64FE2,#6A1FB4)"></i></td><td><b>Ungu</b> #6A1FB4</td><td>Kepemimpinan: Panel Admin dan Pembinaan, Jobdesk</td></tr>
+   <tr><td><i style="background:linear-gradient(145deg,#2FC8C2,#0A8A86)"></i></td><td><b>Teal</b> #0A8A86</td><td>Informasi: Jadwal, Info Umum, Tentang</td></tr>
+  </table>
+  <p class="small">Warna pendukung: navy #0A1B40 (teks dan Profil), magenta (Doa, Materi), amber (Q&amp;A), slate (Pengaturan). Kontras teks utama navy di atas putih sangat tinggi; teks keterangan memakai abu-biru #5B6985 atau lebih gelap untuk badan teks.</p>
+ </div>
+ <div class="card">
+  <h3>Tipografi</h3>
+  <p class="type-sample">Plus Jakarta Sans</p>
+  <table class="plain">
+   <tr><td class="t1">Judul layar</td><td>30 px &middot; ExtraBold 800</td></tr>
+   <tr><td class="t2">Judul kartu / sheet</td><td>15&ndash;18 px &middot; Bold 700</td></tr>
+   <tr><td class="t3">Badan teks</td><td>14&ndash;16 px &middot; Regular/Medium</td></tr>
+   <tr><td class="t4">Keterangan</td><td>11&ndash;12 px &middot; label kapital untuk bagian (mis. &ldquo;PENUNTUN DOA&rdquo;)</td></tr>
+  </table>
+  <p class="small">Satu keluarga huruf untuk seluruh aplikasi. Pengguna dapat mengganti ukuran font global (Kecil 0,9 &ndash; Sangat besar 1,3) di Pengaturan.</p>
+  <h3 style="margin-top:22px">Bentuk &amp; ikon</h3>
+  <p class="small">Kartu putih bersudut 20 px dengan bayangan lembut; sheet bersudut 28 px; ikon aplikasi berbentuk &ldquo;squircle&rdquo; bergradien (satu warna per fungsi) dengan ikon garis Lucide; hero biru dengan siluet kota di Home.</p>
+ </div>
+</div>
+
+<div class="card">
+  <h3>Model navigasi</h3>
+  <div class="grid3">
+   <div><h4>1. Tab bar (maks. 5)</h4>
+    <p class="small">Selalu tampak di bawah, kecuali saat bottom sheet terbuka.</p>
+    <table class="plain compact">
+     <tr><th>Peran</th><th>Tab</th></tr>
+     <tr><td>Anggota</td><td>Home &middot; Care Group &middot; Firman &middot; <b>Presensi</b> &middot; Profil</td></tr>
+     <tr><td>Ketua Komsel, Super Admin, Coach</td><td>Home &middot; Care Group &middot; Firman &middot; <b>Admin</b> &middot; Profil</td></tr>
+    </table></div>
+   <div><h4>2. Layar tumpuk (stack)</h4>
+    <p class="small">Jadwal, Pokok Doa, Pengaturan, Tentang SDA (dan Presensi bagi non-Anggota) dibuka dari ikon di Home atau Profil dan membawa bilah atas dengan <b>&lsaquo; Kembali</b> serta judul. Tab bar tetap terlihat.</p></div>
+   <div><h4>3. Bottom sheet</h4>
+    <p class="small">Untuk detail ringan tanpa meninggalkan layar: notifikasi, streak, keluar, Faithful Journey, pengumuman, renungan lama, dan 6 bagian Program CG. Ditutup dengan X, ketuk latar, atau Escape; tab bar disembunyikan selama terbuka.</p></div>
+  </div>
+  <p class="small" style="margin-top:12px">Chip tab horizontal dipakai di dalam Panel Admin. Layar yang lebih lebar dari 768 px ditampilkan dalam bingkai ponsel; di bawah itu aplikasi memenuhi layar (yang dipakai pada semua tangkapan di sini).</p>
+</div>
+
+<div class="card">
+  <h3>Aturan sentuh &amp; aksesibilitas</h3>
+  <div class="grid2 tight">
+   <ul>
+    <li><b>Target sentuh &ge; 44 pt</b> menjadi standar desain (tombol utama, baris daftar, tab bar, ikon grid 56 px, tombol telepon 44 px). Pengecualian yang ada saat ini tercatat sebagai temuan di bagian 7.</li>
+    <li><b>Kolom isian 16 px</b> agar iOS tidak memperbesar halaman saat fokus; label di atas kolom, galat berwarna merah tepat di bawah form.</li>
+    <li><b>Umpan balik tekan</b>: tombol dan kartu mengecil sedikit saat ditekan (scale 0,98); tanpa efek <i>hover</i> di layar sentuh.</li>
+   </ul>
+   <ul>
+    <li><b>Tanpa bergantung hover</b>: semua aksi tersedia lewat ketuk; hint dan label selalu terlihat.</li>
+    <li><b>Warna tidak sendirian</b>: status selalu disertai teks atau ikon (Hadir/Tidak hadir, Terkunci, Menunggu).</li>
+    <li><b>Gerak</b>: transisi singkat; pengguna dengan preferensi &ldquo;kurangi gerak&rdquo; mendapat transisi minimal. Fokus papan ketik tampak berupa cincin biru.</li>
+    <li><b>Ukuran font</b> dapat diatur pengguna (4 tingkat).</li>
+   </ul>
+  </div>
+</div>
+</section><section class="sec " id="autentikasi"><div class="sec-head"><span class="num">2</span><div><h2>Autentikasi</h2><p class="lead">Layar yang tampil sebelum pengguna masuk (tanpa tab bar).</p></div></div>
+<article class="screen short" id="login">
+  <header><h3>Masuk (Login)</h3><span class="route">/login</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/auth-01-login.png" alt="Form masuk + mode demo"></div><figcaption>Form masuk + mode demo</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/auth-02-login-error.png" alt="Pesan galat kredensial salah"></div><figcaption>Pesan galat kredensial salah</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Logo Shema · GKI Gejayan di atas, kartu form <b>Nomor WA</b> dan <b>Kata Sandi</b>, tombol biru <b>Masuk</b>.</li><li>Tautan <b>Daftar akun</b> untuk pengguna baru.</li><li>Blok <b>Mode demo</b> (hanya prototipe): empat tombol peran: Calvin Tanto (Anggota), Andra Wijaya (Ketua Komsel), Pdt. Budi Santoso (Super Admin), Pdt. Yohanes Setiawan (Coach); masing-masing menampilkan peran dan tahap perjalanan.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Ketuk <b>Masuk</b> dengan data benar: masuk ke Home (atau ke halaman yang sebelumnya diminta).</li><li>Data salah: muncul pesan merah <i>&ldquo;Nomor WA atau kata sandi salah.&rdquo;</i> di atas tombol; isian tidak dikosongkan.</li><li>Kedua kolom wajib diisi (validasi bawaan form).</li><li>Ketuk salah satu tombol demo: langsung masuk dengan akun tersebut ke Home sesuai peran.</li><li>Ketuk <b>Daftar akun</b>: pindah ke layar Daftar.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Siapa yang melihat:</b> siapa saja yang belum masuk. Halaman lain mengalihkan ke sini bila belum ada sesi; setelah masuk, pengguna diteruskan ke halaman yang tadi diminta.</li><li><b>Identitas masuk</b> = Nomor WA + kata sandi (bukan nama pengguna). Satu Nomor WA = satu akun. Peran (Anggota, Ketua Komsel, Super Admin, Coach) melekat pada akun dan tidak dipilih pengguna; peran menentukan tab bar, ikon Home, dan akses Panel Admin.</li><li><b>Tidak ada</b> fitur &ldquo;lupa kata sandi&rdquo; dan tidak ada pendaftaran yang langsung aktif: akun baru hanya hidup setelah disetujui Super Admin (lihat Daftar Akun Baru). Kata sandi hanya bisa diganti sendiri di Pengaturan.</li><li><b>Khusus prototipe:</b> blok Mode demo dan kata sandi demo hanya untuk presentasi; kata sandi disimpan polos di data contoh, sesi disimpan di <i>localStorage</i> perangkat. Otentikasi sungguhan (server, OTP) di luar cakupan tahap ini (PRD &sect;10).</li></ul></div>
+  <p class="rolenote"><b>Perbedaan peran.</b> Layar ini tidak punya tab bar; hanya muncul sebelum masuk. Halaman lain mengalihkan ke sini bila belum masuk.</p>
+</article>
+<article class="screen short" id="register">
+  <header><h3>Daftar Akun Baru</h3><span class="route">/register</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/auth-03-register.png" alt="Form pendaftaran"></div><figcaption>Form pendaftaran</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/auth-04-register-error.png" alt="Galat: nomor sudah terdaftar"></div><figcaption>Galat: nomor sudah terdaftar</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/auth-05-register-sukses.png" alt="Pendaftaran terkirim"></div><figcaption>Pendaftaran terkirim</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Dua isian saja: <b>Nama Lengkap</b> (placeholder &ldquo;Nama sesuai KTP&rdquo;) dan <b>Nomor WA</b>, dengan catatan bahwa Admin akan menghubungi nomor ini untuk mengaktifkan akun.</li><li>Setelah berhasil, kartu berganti menjadi status sukses (ikon centang hijau, &ldquo;Pendaftaran terkirim&rdquo;) dengan penjelasan alur berikutnya.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Ketuk <b>Daftar</b>: data tersimpan sebagai pendaftar <i>pending</i>; tidak ada akun/kata sandi dibuat saat itu.</li><li>Nomor WA yang sudah ada: pesan merah <i>&ldquo;Nomor WA ini sudah terdaftar. Silakan masuk.&rdquo;</i></li><li>Di layar sukses: tautan <b>Kembali ke halaman masuk</b>.</li><li>Tindak lanjut ada di Super Admin: Panel Admin &rarr; Data User &rarr; <i>Pendaftar Baru</i> (pilih Care Group lalu Setujui/Tolak; kata sandi dibuat sistem dan disampaikan Admin ke yang bersangkutan).</li><li>Tautan <b>Masuk</b> di bawah form untuk kembali.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Siapa:</b> calon anggota baru. Formulir sengaja minimal (nama + Nomor WA, tanpa kata sandi) karena data lengkap dikumpulkan kemudian (Decision Log #3).</li><li><b>Aturan:</b> Nomor WA harus unik. Bila sudah dipakai akun yang ada: <i>&ldquo;Nomor WA ini sudah terdaftar. Silakan masuk.&rdquo;</i>; bila nomor itu sudah mengajukan dan masih menunggu: <i>&ldquo;Nomor WA ini sudah mengajukan pendaftaran. Mohon tunggu persetujuan admin.&rdquo;</i></li><li><b>Alur status pendaftar:</b> <i>pending</i> &rarr; <i>disetujui</i> atau <i>ditolak</i>. Saat disetujui Super Admin: memilih Care Group, sistem membuat akun dengan kata sandi acak 8 karakter, orang itu masuk ke CG sebagai <i>Anggota Baru</i> dengan tahap perjalanan <i>New Comer</i>. Saat ditolak: data pendaftar dihapus.</li><li><b>Aturan penempatan:</b> setiap akun Anggota selalu ditempatkan di satu Care Group pada saat akun itu dibuat (Decision Log #12). Keadaan &ldquo;terdaftar tanpa CG&rdquo; hanya ada sebagai jaring pengaman tampilan.</li><li><b>Kata sandi</b> hanya muncul sekali di layar Super Admin untuk disampaikan manual ke yang bersangkutan; tidak ada fitur melihat ulang atau membuat ulang kata sandi.</li><li><b>Khusus prototipe:</b> tidak ada pengiriman WhatsApp otomatis; daftar pendaftar disimpan lokal di perangkat.</li></ul></div>
+  </article></section><section class="sec " id="anggota"><div class="sec-head"><span class="num">3</span><div><h2>Peran Anggota (Calvin Tanto)</h2><p class="lead">Peran utama jemaat: tab Home, Care Group, Firman, Presensi, Profil. Nomor pada sub-bagian dipakai sebagai rujukan di bagian lain.</p></div></div><h3 class="grp">3.1 Home</h3>
+<article class="screen" id="m-home">
+  <header><h3>Home (Anggota)</h3><span class="route">/</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/member-01-home.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Seluruh halaman &middot; ditampilkan utuh dalam 4 bagian berurutan (kiri ke kanan)</p><figure class="phone"><div class="frame"><img src="screens/member-02-home-p1.png" alt="Seluruh halaman (bagian 1 dari 4)"></div><figcaption>Bagian 1 dari 4</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-02-home-p2.png" alt="Seluruh halaman (bagian 2 dari 4)"></div><figcaption>Bagian 2 dari 4</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-02-home-p3.png" alt="Seluruh halaman (bagian 3 dari 4)"></div><figcaption>Bagian 3 dari 4</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-02-home-p4.png" alt="Seluruh halaman (bagian 4 dari 4)"></div><figcaption>Bagian 4 dari 4</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li><b>Hero biru</b>: tanggal panjang, sapaan menurut jam (&ldquo;Selamat pagi, Calvin&rdquo;; nama depan), dan tiga ikon: lonceng notifikasi (lencana jumlah), <b>streak</b> (oranye, ikon akar + angka), keluar.</li><li><b>Kartu Temu Firman</b>: judul renungan hari ini, ayat, kutipan ayat, status (&ldquo;Sudah selesai hari ini&rdquo; atau ajakan membaca), tautan <i>Buka</i>.</li><li><b>Jalan pintas ikon</b> (grid 4 kolom, 8 item): Temu Firman (hijau), Care Group (biru), Presensi (oranye), Pelayanan (merah), Profil (navy), Q&amp;A (kuning), Pengaturan (abu), Tentang SDA (teal).</li><li><b>Faithful Journey</b>: karosel 4 kartu bergambar (Berakar, Beranting, Bertumbuh, Berbuah) dengan bar progres dan keterangan.</li><li><b>Perjalanan Pelayananmu</b>: stepper tahap (New Comer &rarr; &hellip; &rarr; Member Care Group) dengan tahap saat ini.</li><li><b>Kartu keanggotaan</b>: &ldquo;Pelayanan Terbuka&rdquo; bila sudah member; bila belum, &ldquo;Menuju Member Care Group&rdquo; dengan bar (hadir x dari 4 pertemuan).</li><li><b>Pertemuan Berikutnya</b> (nama CG, topik, tanggal-jam, lokasi), <b>Pengumuman</b>, <b>Warta Jemaat</b> (lencana &ldquo;Segera hadir&rdquo;), <b>Contact Us</b>, <b>Q&amp;A</b>, <b>Kegiatan CG Terbaru</b>.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li><b>Lonceng</b>: membuka sheet Notifikasi (lihat 3.2). <b>Streak</b>: sheet penjelasan streak. <b>Keluar</b>: sheet konfirmasi.</li><li>Ketuk <b>Buka</b> pada kartu Temu Firman &rarr; tab Firman.</li><li>Ketuk ikon pada grid: Temu Firman, Care Group, Presensi (tab); Pelayanan dan Tentang SDA &rarr; layar Tentang (tumpuk); Profil &rarr; tab Profil; Pengaturan &rarr; layar Pengaturan (tumpuk); <b>Q&amp;A</b> menggulir halus ke bagian Q&amp;A di bawah (tidak pindah layar).</li><li><b>Karosel Faithful Journey</b>: geser horizontal (snap per kartu, lebar kartu 146 px); ketuk kartu &rarr; sheet penjelasan (3.3).</li><li><b>Stepper</b> bisa digeser horizontal; tidak interaktif. Ketuk <i>Lihat pilihan peran</i> (kartu Pelayanan Terbuka) &rarr; layar Tentang. Ketuk <i>Care Group</i> pada Pertemuan Berikutnya &rarr; tab Care Group.</li><li>Ketuk satu <b>pengumuman</b> &rarr; sheet detail (3.4).</li><li><b>Contact Us</b>: tombol telepon bulat (44 px) membuka aplikasi telepon (<code>tel:</code>) untuk Leader CG dan kontak gereja.</li><li><b>Q&amp;A</b>: dua pertanyaan, ketuk untuk membuka/menutup jawaban (panah berputar).</li><li><b>Kegiatan CG Terbaru</b>: strip foto (placeholder) yang bisa digeser; tidak bisa diketuk.</li><li>Layar selalu terbuka di posisi paling atas saat berpindah tab.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Siapa yang melihat:</b> Anggota yang sudah punya Care Group. Anggota tanpa CG melihat sapaan selamat datang; Ketua Komsel, Super Admin, dan Coach memiliki Home sendiri. Semua isi bersumber dari data contoh; tanggal &ldquo;hari ini&rdquo; dikunci 13 Agustus 2026.</li><li><b>Sapaan</b> menurut jam: sebelum 11.00 pagi, sebelum 15.00 siang, sebelum 18.00 sore, selain itu malam; memakai nama depan akun.</li><li><b>Streak</b> = jumlah pertemuan Care Group <i>berturut-turut</i> yang dihadiri, dihitung mundur dari pertemuan paling baru yang harinya sudah lewat; berhenti di pertemuan pertama yang tidak dihadiri. Pertemuan hari ini dan yang akan datang tidak dihitung. Rincian &ldquo;x dari y&rdquo; = hadir dari seluruh pertemuan yang sudah lewat. Contoh Calvin: hadir 16 Jul, tidak hadir 30 Jul, hadir 9 Agu &rarr; streak 1, rincian 2 dari 3.</li><li><b>Kartu Temu Firman</b>: memakai renungan paling atas pada daftar sebagai renungan &ldquo;hari ini&rdquo;. Teks &ldquo;Sudah selesai hari ini&rdquo; muncul bila akun sudah menandai selesai pada tanggal renungan itu.</li><li><b>Kartu keanggotaan:</b> pelayanan terbuka bila tahap perjalanan akun sudah <i>Member Care Group</i> atau lebih. Bila belum, bar menampilkan hadir dari ambang <b>4 pertemuan</b> (<code>MEMBERSHIP_ATTENDANCE_THRESHOLD</code>), tertinggi 100%. Tahap perjalanan tersimpan pada akun; di prototipe belum ada proses yang menaikkannya otomatis ketika 4 kehadiran tercapai.</li><li><b>Pertemuan Berikutnya:</b> pertemuan CG pertama yang tanggalnya hari ini atau sesudahnya (jam dan lokasi mengikuti jadwal rutin CG). <b>Contact Us:</b> Leader CG sendiri (nomor dari data anggota) ditambah dua kontak gereja tetap.</li><li><b>Faithful Journey</b> dan stepper tahap dijelaskan pada 3.3. <b>Kegiatan CG Terbaru</b> menampilkan foto kegiatan CG sendiri (placeholder) dan hanya muncul bila ada. Warta Jemaat belum tersedia (lencana &ldquo;Segera hadir&rdquo;).</li><li><b>Khusus prototipe:</b> pengumuman, foto, dan kontak adalah data contoh; belum ada layar pengelola pengumuman.</li></ul></div>
+  <p class="rolenote"><b>Perbedaan peran.</b> Ketua Komsel mendapat kartu tambahan &ldquo;Kehadiran Belum Lengkap&rdquo; dan ikon Jadwal &amp; Panel Admin (lihat bagian 4). Pengguna yang belum punya Care Group (baru mendaftar) melihat sapaan selamat datang, jalan pintas terbatas (Temu Firman, Tentang SDA, Pengaturan) tanpa streak. Super Admin dan Coach memiliki Home sendiri (bagian 5 dan 6).</p>
+</article><h3 class="grp">3.2 Sheet dari header Home</h3>
+<article class="screen short" id="m-sheets">
+  <header><h3>Sheet dari Home: Notifikasi, Streak, Keluar</h3><span class="route">Bottom sheet</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/member-03-home-notifikasi.png" alt="Notifikasi"></div><figcaption>Notifikasi</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-04-home-streak.png" alt="Streak kehadiran komsel"></div><figcaption>Streak kehadiran komsel</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-05-home-keluar.png" alt="Keluar dari aplikasi?"></div><figcaption>Keluar dari aplikasi?</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li><b>Notifikasi</b>: daftar yang diturunkan dari data yang ada (tidak ada status &ldquo;sudah dibaca&rdquo;). Untuk Anggota: Temu Firman hari ini belum selesai (hanya bila belum), pertemuan CG berikutnya, ulang tahun anggota CG dalam &le; 7 hari, status permintaan pindah CG, dan pengumuman terbaru. Judul tebal + keterangan abu.</li><li><b>Streak</b>: ikon oranye + angka &ldquo;kali berturut-turut&rdquo;, rincian &ldquo;x dari y pertemuan terakhir&rdquo;, dan aturan: bertambah tiap hadir berurutan di pertemuan Care Group, terputus bila satu terlewat.</li><li><b>Keluar</b>: menegaskan bahwa data dan progres tetap tersimpan; masuk lagi memakai Nomor WA dan kata sandi.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Semua sheet: ketuk area gelap di luar sheet, tombol <b>X</b>, atau tombol <i>Escape</i> untuk menutup; sheet naik dari bawah. Tab bar disembunyikan selama sheet terbuka.</li><li>Notifikasi yang punya tujuan (mis. ke Care Group atau Temu Firman) bisa diketuk: sheet menutup dan pindah ke layar tujuan; yang tanpa tujuan hanya teks. Bila kosong: &ldquo;Belum ada notifikasi.&rdquo;</li><li>Keluar: <b>Batal</b> menutup sheet; <b>Keluar</b> mengakhiri sesi dan kembali ke Login.</li><li>Tombol streak disembunyikan bagi pengguna tanpa Care Group (mis. Super Admin).</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Notifikasi diturunkan dari data</b> saat sheet dibuka; tidak ada status &ldquo;sudah dibaca&rdquo;. Lencana angka di lonceng = jumlah butir, dan butir hilang sendiri begitu kondisinya berakhir (mis. setelah Temu Firman ditandai selesai).</li><li><b>Pemicu untuk Anggota</b> (berurutan): (1) <i>Temu Firman hari ini belum selesai</i>, selama renungan terbaru belum ditandai selesai; (2) <i>Pertemuan CG: topik</i>, pertemuan terdekat yang tanggalnya hari ini atau sesudahnya; (3) <i>ulang tahun anggota CG lain</i> dalam &le; 7 hari (&ldquo;hari ini&rdquo; bila 0 hari); (4) status permintaan pindah CG milik sendiri: &ldquo;sedang diproses Admin&rdquo; saat menunggu, atau &ldquo;&hellip; dipindahkan / ditolak&rdquo;; (5) <i>Pengumuman</i> terbaru, selalu paling akhir.</li><li><b>Streak</b>: aturan hitung sama seperti 3.1; tombol disembunyikan bagi pengguna tanpa Care Group (Super Admin dan Coach).</li><li><b>Keluar</b> hanya mengakhiri sesi di perangkat ini; data dan progres tetap tersimpan, masuk kembali memakai Nomor WA + kata sandi.</li><li><b>Khusus prototipe:</b> notifikasi hanya tampil di dalam aplikasi; belum ada notifikasi dorong (push) maupun pesan WhatsApp.</li></ul></div>
+  </article><h3 class="grp">3.3 Faithful Journey</h3>
+<article class="screen short" id="m-journey">
+  <header><h3>Sheet Faithful Journey</h3><span class="route">Bottom sheet (Home, Temu Firman, Program CG &rarr; Pertumbuhanku)</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/member-06-journey-carousel-geser.png" alt="Karosel digeser"></div><figcaption>Karosel digeser</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-06-journey-rooted.png" alt="Berakar"></div><figcaption>Berakar</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-06-journey-branching.png" alt="Beranting"></div><figcaption>Beranting</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-06-journey-growing.png" alt="Bertumbuh"></div><figcaption>Bertumbuh</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-06-journey-fruitful.png" alt="Berbuah"></div><figcaption>Berbuah</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Empat perjalanan iman: <b>Berakar</b> (Rooted, membaca Alkitab harian), <b>Beranting</b> (Branching, mengajak orang baru), <b>Bertumbuh</b> (Growing, kehadiran Care Group), <b>Berbuah</b> (Fruitful, peningkatan peran).</li><li>Sheet memuat ilustrasi, nama Inggris, <i>Kesan</i>, status progres (mis. &ldquo;Belum dimulai &middot; 5/25 hari&rdquo;), penjelasan sumber perhitungan, dan <b>Tangga perjalanan</b>.</li><li>Berakar/Beranting/Bertumbuh: tiap tingkat menampilkan ambang (mis. &ldquo;25 hari / sebulan&rdquo;) dan lencana <i>Tercapai</i> atau &ldquo;-&rdquo;. Berbuah: daftar tahap peran dengan lencana <i>Terlewati</i> / <i>Sekarang</i>.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Ketuk kartu di karosel membuka sheetnya; tutup seperti sheet lain.</li><li>Karosel digeser horizontal dengan snap; kartu terakhir sebagian terpotong sebagai petunjuk bahwa masih bisa digeser.</li><li>Progres dihitung otomatis dari data (Temu Firman, undangan, kehadiran, peran); tidak ada tombol aksi di dalam sheet.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Fungsi:</b> empat perjalanan iman yang progresnya <i>dihitung otomatis</i> dari aktivitas pengguna; tidak ada tombol aksi di dalam sheet. Satu-satunya masukan manual adalah &ldquo;Ajak Orang Baru&rdquo; (3.5).</li><li><b>Cara menentukan tingkat (Berakar, Beranting, Bertumbuh):</b> untuk tiap tingkat dihitung jumlah <i>tanggal berbeda</i> yang tercatat dalam jendela waktu bergulir yang berakhir hari ini. Pengguna memegang tingkat terkuat yang ambangnya terpenuhi (contoh: Mulai Berakar = 25 hari baca dalam 30 hari terakhir). Dua tingkat bernama sama dengan warna berbeda (kuning, merah) berarti ambang lebih tinggi pada jendela yang sama.</li><li><b>Bar dan teks di kartu:</b> tingkat berikutnya = satu tingkat di atas yang dipegang (bila belum punya tingkat: tingkat terendah). Persen = hitungan dalam jendela tingkat berikutnya &divide; ambangnya (maksimum 100%). Teks: &ldquo;nama tingkat &middot; n/ambang satuan&rdquo;; &ldquo;Belum dimulai&rdquo; bila belum ada tingkat; pada tingkat tertinggi tampil &ldquo;nama &#10003;&rdquo;. Contoh Calvin: Berakar 5/25 hari, Beranting 0/2 orang, Bertumbuh 2/4 kali hadir, Berbuah tahap 2 dari 6.</li><li><b>Sumber data:</b> Berakar = hari Temu Firman yang ditandai selesai (per akun); Beranting = orang yang dicatat lewat Ajak Orang Baru; Bertumbuh = kehadiran pertemuan CG, satu per pertemuan. Satu tanggal dihitung sekali, jadi mengajak dua orang pada hari yang sama menambah 1 pada hitungan Beranting (satuan yang tampil &ldquo;orang&rdquo;).</li><li><b>Berbuah</b> tidak memakai jendela waktu, melainkan peran di CG. Enam tahap: Member, Member Aktif, Melayani CG / Pengurus CG, Calon Leader, Kandidat Leader, Leader. Persen naik 20% per tahap (tahap pertama 0%, Leader 100%). Peran berubah hanya lewat Ketua Komsel (naik satu tahap) dan Super Admin (menjadi Leader).</li><li><b>Catatan:</b> teks sumber Bertumbuh menyebut &ldquo;dan Temu Firman&rdquo;, tetapi perhitungan saat ini hanya memakai kehadiran CG (lihat Temuan 8). Ilustrasi masih gambar sementara.</li></ul><table class="plain compact">
+ <tr><th>Perjalanan</th><th>Tingkat: ambang / jendela waktu (satuan)</th></tr>
+ <tr><td><b>Berakar</b> (hari baca)</td><td>Mulai Berakar 25 / 30 hari &middot; Berakar 75 / 90 hari (kuning), 90 / 90 hari (merah) &middot; Berakar Dalam 300 / 1 tahun (kuning), 360 / 1 tahun (merah) &middot; Berakar Kuat 900 / 3 tahun (kuning), 1080 / 3 tahun (merah) &middot; Berakar Kokoh 1090 / 3 tahun</td></tr>
+ <tr><td><b>Beranting</b> (orang diajak)</td><td>Mulai Beranting 2 / 3 bulan &middot; Beranting 4 / 6 bulan &middot; Beranting Lebat 8 / 1 tahun &middot; Beranting Sehat 9 / 3 tahun</td></tr>
+ <tr><td><b>Bertumbuh</b> (kali hadir CG)</td><td>Mulai Bertumbuh 4 / 3 bulan &middot; Bertumbuh 10 / 6 bulan (kuning), 12 / 6 bulan (merah) &middot; Bertumbuh Kuat 20 / 1 tahun (kuning), 24 / 1 tahun (merah) &middot; Bertumbuh Sehat 60 / 3 tahun (kuning), 72 / 3 tahun (merah) &middot; Bertumbuh Kokoh 73 / 3 tahun</td></tr>
+ <tr><td><b>Berbuah</b> (peran)</td><td>6 tahap peran di CG; tidak ada ambang angka (lihat di atas)</td></tr>
+</table>
+<p class="small" style="margin:6px 0 0">Jendela waktu: sebulan = 30 hari, 3 bulan = 90 hari, 6 bulan = 180 hari, 1 tahun = 365 hari, 3 tahun = 1095 hari.</p></div>
+  </article><h3 class="grp">3.4 Pengumuman &amp; Q&amp;A</h3>
+<article class="screen short" id="m-ann">
+  <header><h3>Pengumuman &amp; Q&amp;A (Home)</h3><span class="route">Bottom sheet + akordeon</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/member-07-pengumuman-sheet.png" alt="Sheet pengumuman dengan galeri"></div><figcaption>Sheet pengumuman dengan galeri</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-08-home-qa.png" alt="Q&amp;amp;A dan kontak"></div><figcaption>Q&amp;A dan kontak</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Daftar pengumuman memuat tanggal (biru), judul, dua baris awal isi, dan panah.</li><li>Sheet detail: judul, tanggal panjang, <b>galeri gambar</b> (placeholder abu dengan keterangan, penanda &ldquo;1/3&rdquo;) bila ada gambar, lalu isi lengkap.</li><li>Q&amp;A: &ldquo;Bagaimana cara mengubah data diriku?&rdquo; dan &ldquo;Bagaimana cara pindah Care Group?&rdquo;</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Ketuk baris pengumuman &rarr; sheet; galeri digeser horizontal (snap), tanpa zoom.</li><li>Ketuk pertanyaan Q&amp;A membuka/menutup jawaban di tempat.</li><li>Ikon <b>Q&amp;A</b> pada grid Home menggulir ke kartu ini.</li><li>Foto/ilustrasi pada galeri masih placeholder (lihat Keputusan Terbuka c).</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Sumber:</b> pengumuman adalah data contoh yang sama untuk semua pengguna; belum ada layar untuk menambah atau mengubah pengumuman. Pengumuman terbaru selalu menjadi butir terakhir pada Notifikasi.</li><li><b>Galeri</b> pada detail hanya tampil bila pengumuman punya gambar; saat ini berupa placeholder berketerangan (menunggu keputusan butir c).</li><li><b>Isi Q&amp;A</b> menyatakan aturan yang berlaku: nama, alamat, universitas, dan tanggal lahir dapat diubah sendiri lewat Profil &rarr; ikon pengaturan, sedangkan data yang tidak bisa diubah sendiri (mis. Nomor WA) disampaikan ke Leader lalu diteruskan ke Admin. Pindah Care Group: Anggota menyampaikan ke Leader, Leader meneruskan ke Admin Utama, dan Admin yang mengubah keanggotaan.</li></ul></div>
+  </article><h3 class="grp">3.5 Care Group (Program CG)</h3>
+<article class="screen short" id="m-komsel">
+  <header><h3>Program Care Group</h3><span class="route">/komsel (tab Care Group)</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/member-10-komsel.png" alt="Halaman Program CG"></div><figcaption>Halaman Program CG</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-11-komsel-anggota-via-ketuk.png" alt="Sheet terbuka setelah ikon diketuk"></div><figcaption>Sheet terbuka setelah ikon diketuk</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Kategori CG (huruf kapital biru) dan <b>nama CG</b> sebagai judul.</li><li><b>Kartu profil CG</b>: kutipan, deskripsi (diedit Leader), Leader dan jumlah pengurus, hari-jam-frekuensi, lokasi, lencana kode (mis. 0101), status kapasitas (&ldquo;Kekurangan anggota&rdquo; bila &lt; 4, &ldquo;Anggota cukup&rdquo;, &ldquo;Siap membelah&rdquo; bila &ge; 15), dan rata-rata kehadiran (%).</li><li><b>Grid 6 ikon</b> (3 kolom): Info Umum, Jobdesk Peran, Anggota, Kehadiran, Pertumbuhanku, Materi; petunjuk &ldquo;Ketuk ikon untuk melihat penjelasan lengkapnya.&rdquo;</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Ketuk ikon: membuka <b>bottom sheet besar</b> dan menambahkan <code>?tab=&hellip;</code> ke alamat (bisa di-<i>deep link</i>; tombol kembali sistem menutup sheet). Menutup sheet menghapus parameter.</li><li>Setiap sheet dapat digulir di dalamnya; halaman di belakang tetap di posisinya.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Siapa yang melihat &amp; apa isinya:</b> Anggota dan Ketua Komsel melihat CG miliknya sendiri. Anggota tanpa CG melihat Info Umum dan Jobdesk langsung di halaman. Super Admin dan Coach tidak punya CG sehingga hanya melihat pesan arahan ke Panel Admin/Pembinaan serta Info Umum dan Jobdesk.</li><li><b>Status kapasitas</b> (lencana): kurang dari <b>4</b> anggota = &ldquo;Kekurangan anggota&rdquo;; 4 sampai 14 = &ldquo;Anggota cukup&rdquo;; <b>15</b> atau lebih = &ldquo;Siap membelah&rdquo;. Batas minimum 4 dan maksimum 15 bersifat penanda, bukan pemblokir: penambahan anggota tidak ditolak di prototipe.</li><li><b>Kehadiran rata-rata (%)</b> = total hadir &divide; (jumlah pertemuan yang sudah lewat &times; jumlah anggota saat ini), dibulatkan. Warna lencana: di bawah 50% cokelat, 50&ndash;79% hijau muda, 80% ke atas hijau. Tidak tampil bila belum ada pertemuan lampau.</li><li><b>Kode CG</b> berformat KKNN: 2 digit kategori (Persekutuan 01, Kegiatan 02, Badan Pelayanan 03, Lainnya 04) + 2 digit nomor urut CG dalam kategori itu (contoh 0101). Kartu juga menampilkan Leader, jumlah Pengurus CG, hari-jam-frekuensi, dan lokasi dari data CG.</li><li><b>Grid 6 ikon</b> membuka sheet besar dan menulis <code>?tab=</code> pada alamat sehingga dapat dibagikan sebagai tautan langsung.</li><li><b>Khusus prototipe:</b> kode KKNN hanya ada pada data contoh; CG yang dibuat Super Admin belum diberi kode otomatis. Moto dan jadwal rutin CG belum bisa diedit dari aplikasi (PRD &sect;9).</li></ul></div>
+  <p class="rolenote"><b>Perbedaan peran.</b> Anggota baru tanpa CG melihat Info Umum dan Jobdesk langsung di halaman (tanpa grid) dengan teks menunggu penempatan. Super Admin dan Coach melihat pesan agar mengelola lewat Panel Admin/Pembinaan, plus Info Umum dan Jobdesk.</p>
+</article>
+<article class="screen short" id="m-s-info">
+  <header><h3>Sheet Info Umum</h3><span class="route">Sheet Program CG</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/member-11-komsel-info.png" alt="Info Umum"></div><figcaption>Info Umum</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Kartu <b>Apa itu Care Group?</b>, <b>Aturan &amp; Penamaan</b> (kapasitas minimal 4 dan maksimal 15 anggota, kode penamaan, jadwal First/Second Coaching), <b>Cara Bergabung</b> (langkah bernomor), dan <b>Daftar Care Group</b> dengan lencana kapasitas per CG.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Hanya baca; gulir di dalam sheet. Tidak ada tombol aksi.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Aturan yang dinyatakan di layar:</b> satu CG beranggotakan minimal 4 dan maksimal 15 orang; setelah mencapai maksimum, CG diharapkan <i>membelah</i> menjadi dua. Penamaan CG bebas dan disetujui admin; kode KKNN (2 digit kategori + 2 digit urut). First dan Second Coaching diadakan tiap minggu; training gerejawi lainnya paling lambat 3 bulan sekali.</li><li><b>Cara Bergabung</b> (3 langkah): hubungi admin utama atau Ketua Komsel; dipilihkan atau ditempatkan pada CG yang masih punya kuota; ikuti beberapa pertemuan sebagai peserta sebelum menjadi member resmi (ambang di aplikasi: 4 kehadiran).</li><li><b>Daftar Care Group</b> menampilkan semua CG (kode &middot; nama, Leader, jumlah anggota) dengan lencana kapasitas yang sama seperti 3.5. Dapat dibaca semua peran.</li></ul></div>
+  </article>
+<article class="screen short" id="m-s-job">
+  <header><h3>Sheet Jobdesk Peran</h3><span class="route">Sheet Program CG</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/member-11-komsel-jobdesk.png" alt="Jobdesk Peran"></div><figcaption>Jobdesk Peran</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Daftar peran (Anggota, Pengurus CG, Calon Leader, Kandidat Leader, Leader) dan uraian tugas. Jobdesk <b>Pengurus CG</b> berupa butir-butir yang diatur Leader (lencana &ldquo;Diatur Leader&rdquo;).</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Hanya baca. Leader mengubah butir Pengurus di Panel Admin &rarr; Profil CG (bagian 4).</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Peran dan uraian tugas:</b> Anggota (mengikuti pertemuan rutin dan bertumbuh bersama), Pengurus CG, Calon Leader (mulai dipersiapkan memimpin), Kandidat Leader (sudah mengikuti training kepemimpinan dan siap ditempatkan), Leader (memimpin satu CG).</li><li><b>Aturan hak ubah:</b> hanya Jobdesk <i>Pengurus CG</i> yang dapat diubah, dan hanya oleh Leader CG tersebut (Panel Admin &rarr; Profil CG). Isinya berlaku untuk CG itu saja; bila Leader belum pernah mengubah, tampil tiga butir bawaan (membantu Leader menghidupkan kegiatan CG; menyiapkan tempat dan konsumsi; mengingatkan jadwal dan menyambut anggota baru). Uraian peran lain tetap.</li></ul></div>
+  </article>
+<article class="screen short" id="m-s-ang">
+  <header><h3>Sheet Anggota</h3><span class="route">Sheet Program CG</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/member-11-komsel-anggota.png" alt="Anggota"></div><figcaption>Anggota</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li><b>Ulang Tahun Terdekat</b> (&le; 30 hari, urut terdekat; &ldquo;Hari ini&rdquo; / &ldquo;n hari lagi&rdquo;), lalu daftar <b>n Anggota</b> dengan avatar inisial dan lencana peran (Leader biru, Calon Leader kuning, Pengurus CG hijau, lainnya abu).</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Hanya baca, tidak ada ketuk-detail pada anggota (data kontak ada di Panel Admin Leader).</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Ulang Tahun Terdekat:</b> anggota yang ulang tahunnya dalam &le; 30 hari ke depan, diurutkan dari yang terdekat; tanggal lahir disimpan tanpa tahun (format BB-TT) dan dihitung ke kemunculan berikutnya. Berbeda dari notifikasi, daftar ini ikut memuat diri sendiri dan batasnya 30 hari (notifikasi: 7 hari, tanpa diri sendiri).</li><li><b>Daftar anggota</b> menampilkan seluruh anggota CG dengan lencana peran. Detail kontak (telepon, alamat, universitas) sengaja tidak dibuka untuk Anggota; hanya Ketua Komsel (dan Super Admin) yang melihatnya di Panel Admin.</li></ul></div>
+  </article>
+<article class="screen short" id="m-s-hadir">
+  <header><h3>Sheet Kehadiran</h3><span class="route">Sheet Program CG</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/member-11-komsel-kehadiran.png" alt="Kehadiran (tampilan Anggota, hanya baca)"></div><figcaption>Kehadiran (tampilan Anggota, hanya baca)</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Dropdown <b>Semua anggota</b> (filter satu anggota), kartu per pertemuan: topik, tanggal, deskripsi, lencana &ldquo;x/y hadir&rdquo;, daftar anggota dengan status Hadir (hijau) / Tidak hadir (abu) dan keterangan bila ada.</li><li>Menampilkan 2 pertemuan terbaru; tombol <b>Tampilkan lebih banyak</b> menambah 2 lagi. Bila kosong: &ldquo;Belum ada pertemuan&rdquo;.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Filter anggota langsung memperbarui semua kartu.</li><li>Anggota biasa hanya membaca. Ketua Komsel mendapat versi yang bisa diedit (lihat bagian 4).</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Sumber data:</b> satu catatan kehadiran per pertemuan per anggota (hadir / tidak hadir), diisi Ketua Komsel. Anggota hanya membaca. Data ini menjadi sumber streak, progres Bertumbuh, rata-rata kehadiran, dan statistik Leader/Coach.</li><li><b>Tampilan:</b> pertemuan diurutkan dari yang terbaru; 2 pertemuan per halaman, tombol <i>Tampilkan lebih banyak</i> menambah 2. Pertemuan yang belum diisi tampil semua &ldquo;Tidak hadir&rdquo; (0/n hadir); tampilan tidak membedakan &ldquo;belum diisi&rdquo; dari &ldquo;tidak hadir&rdquo;.</li><li><b>Aturan penguncian</b> (hanya terlihat oleh Leader): kehadiran dapat diubah sampai <b>14 hari</b> setelah tanggal pertemuan, lalu terkunci permanen; tanggal batas ditampilkan.</li></ul></div>
+  <p class="rolenote"><b>Perbedaan peran.</b> Ketua Komsel: nama anggota menjadi tombol yang menandai Hadir/Tidak hadir; muncul kolom <i>Keterangan</i> untuk yang tidak hadir; pertemuan lebih dari 14 hari terkunci.</p>
+</article>
+<article class="screen short" id="m-s-tumbuh">
+  <header><h3>Sheet Pertumbuhanku</h3><span class="route">Sheet Program CG</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/member-11-komsel-pertumbuhan.png" alt="Pertumbuhanku"></div><figcaption>Pertumbuhanku</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Karosel <b>Faithful Journey</b>, kartu <b>Ajak Orang Baru</b> (isian nama + tombol Tambah, daftar yang sudah dicatat dengan tanggal), dan <b>Peningkatan Peran</b> (stepper + &ldquo;Tahap saat ini&rdquo;).</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li><b>Tambah</b>: mencatat nama orang yang diajak (tanggal hari ini); isian kosong diabaikan. Tercatat memengaruhi progres Beranting dan statistik Leader/Coach.</li><li>Karosel membuka sheet Faithful Journey; stepper dapat digeser.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Fungsi:</b> satu tempat untuk memantau perkembangan pribadi: progres empat Faithful Journey (aturan hitung pada 3.3), mencatat orang yang diajak, dan posisi pada tangga peran.</li><li><b>Ajak Orang Baru:</b> mencatat nama orang yang berhasil diajak ke Care Group; tanggal otomatis hari ini; nama kosong diabaikan. Catatan ini bersifat <i>dilaporkan sendiri</i> (tidak diverifikasi) dan menjadi satu-satunya sumber hitungan Beranting, termasuk di Statistik Leader dan Coach.</li><li><b>Peningkatan Peran:</b> posisi dibaca dari peran anggota di CG (Anggota Baru = tahap 1, Anggota = Member Aktif, Pengurus CG = Melayani, lalu Calon Leader, Kandidat Leader, Leader). Anggota tidak bisa menaikkan perannya sendiri: Ketua Komsel menaikkan satu tahap demi satu tahap, Leader ditetapkan Super Admin.</li></ul></div>
+  </article>
+<article class="screen short" id="m-s-materi">
+  <header><h3>Sheet Materi</h3><span class="route">Sheet Program CG</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/member-11-komsel-materi.png" alt="Materi (tertutup)"></div><figcaption>Materi (tertutup)</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-11-komsel-materi-terbuka.png" alt="Materi (satu item dibuka)"></div><figcaption>Materi (satu item dibuka)</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Akordeon materi mingguan: minggu, judul, ayat. Dibuka: ringkasan dan <b>Pertanyaan diskusi</b> bernomor.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Ketuk baris untuk membuka/menutup (panah berputar). Materi baru ditambahkan Super Admin (Panel Admin &rarr; Renungan).</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Sumber:</b> materi mingguan dibuat Super Admin (Panel Admin &rarr; tab Renungan) dan berlaku sama untuk semua Care Group; yang terbaru diletakkan paling atas. Tidak ada pengaturan materi per CG dan tidak ada penyuntingan setelah dibuat.</li><li><b>Isi:</b> minggu, judul, ayat, ringkasan, dan pertanyaan diskusi bernomor untuk bahan pertemuan CG. Dibaca semua peran yang membuka Program CG.</li></ul></div>
+  </article><h3 class="grp">3.6 Temu Firman</h3>
+<article class="screen" id="m-tf">
+  <header><h3>Temu Firman</h3><span class="route">/temu-firman (tab Firman)</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/member-20-temu-firman.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-21-temu-firman-akhir.png" alt="Akhir renungan: komentar dan penanda selesai"></div><figcaption>Akhir renungan: komentar dan penanda selesai</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Seluruh halaman &middot; ditampilkan utuh dalam 3 bagian berurutan (kiri ke kanan)</p><figure class="phone"><div class="frame"><img src="screens/member-20-temu-firman-p1.png" alt="Seluruh halaman (bagian 1 dari 3)"></div><figcaption>Bagian 1 dari 3</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-20-temu-firman-p2.png" alt="Seluruh halaman (bagian 2 dari 3)"></div><figcaption>Bagian 2 dari 3</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-20-temu-firman-p3.png" alt="Seluruh halaman (bagian 3 dari 3)"></div><figcaption>Bagian 3 dari 3</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Judul &ldquo;Temu Firman&rdquo; (Word Encounter). Kartu <b>Hari ini</b>: tanggal, blok <b>Ayat</b>, ilustrasi (placeholder), chip audio (&ldquo;Dengarkan (5:12)&rdquo;), teks renungan, <b>Penuntun Doa</b>.</li><li>Bar aksi: suka (hati), jumlah komentar, Bagikan; daftar komentar; kolom komentar; tombol penanda saat teduh.</li><li>Karosel <b>Faithful Journey</b> dan daftar <b>Renungan Sebelumnya</b> (judul, ayat, jumlah suka/komentar, lencana &ldquo;Selesai&rdquo;).</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li><b>Audio</b>: ketuk chip mengalihkan teks menjadi &ldquo;Memutar renungan&hellip;&rdquo; (simulasi; belum memutar audio sungguhan).</li><li><b>Suka</b>: beralih terisi/kosong dan menambah/mengurangi hitungan. <b>Bagikan</b>: menyalin tautan ke papan klip (tanpa pesan konfirmasi di prototipe).</li><li><b>Komentar</b>: satu kali per orang (placeholder &ldquo;Tulis komentar&hellip; (1x per orang)&rdquo;); setelah terkirim kolom diganti &ldquo;Kamu sudah memberi komentar di renungan ini.&rdquo;; kolom kosong tidak terkirim.</li><li><b>Tandai Selesai Saat Teduh</b>: terkunci (abu, ikon gembok, &ldquo;Baca sampai selesai untuk menandai&rdquo;) sampai bagian akhir teks renungan terlihat di layar; lalu aktif (biru); setelah diketuk menjadi hijau &ldquo;Sudah selesai saat teduh hari ini&rdquo; dan tidak bisa diubah. Hasilnya menambah progres Berakar dan menghilangkan notifikasi Temu Firman. (Contoh anggota di gambar sudah menyelesaikannya; keadaan aktif ada pada tangkapan Coach, bagian 6.)</li><li>Ketuk baris <b>Renungan Sebelumnya</b> &rarr; sheet detail yang sama (tanpa tombol penanda).</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Sumber:</b> renungan &ldquo;hari ini&rdquo; adalah entri paling atas pada daftar renungan (data contoh), sisanya menjadi Renungan Sebelumnya. Belum ada layar pengelola renungan harian (Temuan 6; PRD &sect;9).</li><li><b>Aturan penanda selesai:</b> tombol aktif hanya setelah bagian akhir teks renungan terlihat di layar. Sekali ditekan, akun mendapat <i>satu hari baca</i> pada tanggal renungan hari ini; tidak dapat dibatalkan dan tidak bisa ganda di hari yang sama. Dampaknya: hitungan Berakar bertambah, kartu Home berubah menjadi &ldquo;Sudah selesai hari ini&rdquo;, notifikasi Temu Firman hilang, dan baris pada daftar mendapat lencana &ldquo;Selesai&rdquo;.</li><li><b>Berakar bersifat pribadi:</b> dicatat per akun, bukan per keanggotaan CG. Karena itu statistik Leader dan Coach hanya menghitung anggota yang punya akun login.</li><li><b>Suka</b> per akun: ketuk pertama menambah 1, ketuk kedua membatalkan (hitungan ikut turun). <b>Komentar</b>: satu kali per akun per renungan, tidak dapat diubah atau dihapus; komentar kosong tidak terkirim; yang tampil nama + isi.</li><li><b>Bagikan</b> menyalin tautan halaman Temu Firman (bukan renungan tertentu) ke papan klip tanpa pesan konfirmasi. <b>Audio</b>: label durasi berasal dari data; chip hanya simulasi (Temuan 7).</li><li><b>Siapa:</b> semua peran memiliki tab Firman dan dapat menandai selesai; Super Admin hanya tidak menerima notifikasi Temu Firman.</li></ul></div>
+  <p class="rolenote"><b>Perbedaan peran.</b> Semua peran memiliki tab Firman. Super Admin tidak menerima notifikasi Temu Firman.</p>
+</article>
+<article class="screen short" id="m-tf-sheet">
+  <header><h3>Sheet Renungan Sebelumnya</h3><span class="route">Bottom sheet</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/member-22-renungan-sebelumnya-sheet.png" alt="Bagian atas"></div><figcaption>Bagian atas</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-22-renungan-sebelumnya-sheet-akhir.png" alt="Setelah digulir ke bawah"></div><figcaption>Setelah digulir ke bawah</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Isi renungan lampau lengkap: tanggal, ayat, ilustrasi, audio, teks, penuntun doa, suka, komentar.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Gulir di dalam sheet. Suka dan komentar (1x per orang) tetap bisa dipakai; tidak ada penanda selesai untuk hari yang sudah lewat.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Aturan:</b> penanda selesai hanya tersedia untuk renungan hari ini; renungan lama tidak memiliki tombol penanda sehingga hari yang terlewat tidak dapat diselesaikan belakangan.</li><li>Suka dan komentar tetap berlaku dengan aturan yang sama (suka dapat dibatalkan; komentar 1 kali per akun per renungan). Lencana &ldquo;Selesai&rdquo; pada daftar menandakan akun menandai selesai pada tanggal renungan itu.</li></ul></div>
+  </article><h3 class="grp">3.7 Presensi, Profil, Pengaturan, Tentang</h3>
+<article class="screen short" id="m-presensi">
+  <header><h3>Presensi Pelayanan</h3><span class="route">/presensi (tab Presensi bagi Anggota)</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/member-60-presensi.png" alt="Form"></div><figcaption>Form</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-61-presensi-tercatat.png" alt="Setelah &amp;ldquo;Tandai Hadir&amp;rdquo;"></div><figcaption>Setelah &ldquo;Tandai Hadir&rdquo;</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Form <b>Hadir Melayani</b>: <b>Pelayanan</b> (pilihan berkelompok: Ibadah, Tim Pelayanan, Komisi), <b>Tanggal</b> (bawaan hari ini; tidak boleh melewati hari ini), <b>Catatan</b> opsional.</li><li>Kartu <b>Riwayat Presensimu</b>: pelayanan, tanggal, catatan, lencana Hadir.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Pelayanan dan tanggal wajib; <b>Tandai Hadir</b> mencatat, mengosongkan form (tanggal kembali ke hari ini), dan menampilkan <i>&ldquo;Presensi tercatat&rdquo;</i> sampai pengguna mengubah isian lagi.</li><li>Riwayat diurutkan terbaru; bila kosong: &ldquo;Belum ada riwayat&rdquo;.</li><li>Anggota yang belum tergabung CG melihat keadaan kosong &ldquo;Belum tergabung dengan Care Group&rdquo;.</li><li>Data masuk ke tab Presensi Pelayanan Leader dan Rekap Pelayanan Super Admin.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Fungsi:</b> anggota mencatat sendiri kehadirannya setiap kali bertugas melayani. Data menjadi bahan Presensi Pelayanan Ketua Komsel (CG sendiri) dan Rekap Pelayanan Super Admin (semua CG).</li><li><b>Daftar bidang (16):</b> Ibadah (KBU, Ekspresif, Inovatif, Impresif, Imersif); Tim Pelayanan (Leksionari, Usher, Tim Doa, Tim Bunga, Multimedia, E-ministry); Komisi (Anak, Remaja, Pemuda, Dewasa Muda, Dewasa). Daftar ini berbeda dari daftar peran pada Ajukan Pelayanan (dua taksonomi; PRD &sect;9).</li><li><b>Aturan isian:</b> bidang dan tanggal wajib; tanggal bawaan hari ini dan tidak boleh lewat dari hari ini (tanggal lampau diperbolehkan); catatan opsional. Presensi bersifat <i>dilaporkan sendiri</i>, tanpa verifikasi, tanpa batas mundur, dan tidak dapat diubah atau dihapus setelah tercatat.</li><li><b>Siapa:</b> menjadi tab bagi Anggota; bagi peran lain berupa layar tumpuk. Akun tanpa Care Group (Super Admin, Coach) melihat keadaan kosong &ldquo;Belum tergabung dengan Care Group&rdquo;.</li></ul></div>
+  <p class="rolenote"><b>Perbedaan peran.</b> Bagi Leader, Super Admin, dan Coach, Presensi bukan tab; layar ini dibuka sebagai layar tumpuk (dari ikon Home atau Profil) dengan navigasi &ldquo;Kembali&rdquo;.</p>
+</article>
+<article class="screen" id="m-profil">
+  <header><h3>Profil</h3><span class="route">/profil (tab Profil)</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/member-30-profil.png" alt="Profil"></div><figcaption>Profil</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-31-profil-info-lengkap.png" alt="Informasi lengkap dibuka"></div><figcaption>Informasi lengkap dibuka</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Seluruh halaman &middot; ditampilkan utuh dalam 2 bagian berurutan (kiri ke kanan)</p><figure class="phone"><div class="frame"><img src="screens/member-30-profil-p1.png" alt="Seluruh halaman (bagian 1 dari 2)"></div><figcaption>Bagian 1 dari 2</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-30-profil-p2.png" alt="Seluruh halaman (bagian 2 dari 2)"></div><figcaption>Bagian 2 dari 2</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Avatar bulat (inisial), nama, peran, Nomor WA; dua tombol bulat: <b>mata</b> (informasi lengkap) dan <b>roda gigi</b> (pengaturan). Keterangan &ldquo;Foto pratinjau untuk sesi ini saja.&rdquo;</li><li><b>Informasi Lengkap</b> (bila dibuka): nama, Nomor WA, peran, Care Group, alamat, universitas, tanggal lahir.</li><li><b>Perjalanan Pelayanan</b> (stepper), <b>Shema Growth</b> (First/Second/Third Coaching, CG Leader Training, CG Coach Training: tanggal selesai atau jadwal berikutnya atau &ldquo;Belum ada jadwal&rdquo;), <b>Training Gerejawi Lainnya</b> (muncul bila ada).</li><li>Tautan kartu: Presensi Pelayanan (jumlah tercatat), Tentang Tim SDA &amp; Care Group; tombol <b>Keluar</b>; kartu versi aplikasi.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Ketuk avatar: membuka pemilih foto perangkat; foto hanya pratinjau selama sesi (tidak tersimpan).</li><li>Ketuk <b>mata</b>: menampilkan/menyembunyikan Informasi Lengkap (ikon berganti mata/mata dicoret).</li><li>Ketuk <b>roda gigi</b> &rarr; layar Pengaturan.</li><li>Kartu Presensi Pelayanan &rarr; layar Presensi; kartu Tentang &rarr; layar Tentang.</li><li><b>Keluar</b>: langsung mengakhiri sesi dan ke Login (tanpa sheet konfirmasi, berbeda dengan tombol keluar di Home).</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Sumber:</b> identitas dari akun; Informasi Lengkap dari data anggota CG (alamat, universitas, tanggal lahir) dan hanya terisi bagi akun yang tertaut ke anggota CG, selain itu &ldquo;-&rdquo;.</li><li><b>Hak ubah:</b> nama, alamat, universitas, dan tanggal lahir diubah sendiri di Pengaturan. <b>Nomor WA dan penempatan Care Group tidak dapat diubah sendiri</b>; perubahannya lewat Leader &rarr; Admin (teks ini juga tampil di panel Informasi Lengkap). Foto profil hanya pratinjau selama sesi dan tidak disimpan.</li><li><b>Perjalanan Pelayanan:</b> enam tahap (New Comer, First Coaching, Second Coaching, Member Care Group, Training Leader, Training Coach) dibaca dari tahap yang tersimpan pada akun.</li><li><b>Shema Growth</b> (5 tonggak: First, Second, Third Coaching, CG Leader Training, CG Coach Training): bila tanggal selesai ada, tampil &ldquo;Selesai [tanggal]&rdquo;; bila belum, tampil &ldquo;Berikutnya [tanggal]&rdquo; dari agenda terdekat yang terkait tonggak itu (hari ini atau sesudahnya), atau &ldquo;Belum ada jadwal&rdquo;. <b>Training Gerejawi Lainnya</b> hanya tampil bila ada data.</li><li><b>Tautan:</b> jumlah Presensi Pelayanan = jumlah presensi yang dicatat akun ini. <b>Keluar</b> langsung mengakhiri sesi tanpa konfirmasi (Temuan 5).</li><li><b>Khusus prototipe:</b> belum ada layar yang mengisi tanggal Shema Growth atau Training Gerejawi Lainnya (hanya data contoh; PRD &sect;9); kartu versi masih &ldquo;v0.3 (prototype)&rdquo; (Temuan 2).</li></ul></div>
+  <p class="rolenote"><b>Perbedaan peran.</b> Layar sama untuk semua peran; bagian yang bergantung data (alamat, universitas, tahap perjalanan) hanya tampil bila ada.</p>
+</article>
+<article class="screen" id="m-set">
+  <header><h3>Pengaturan</h3><span class="route">/pengaturan (layar tumpuk)</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/member-40-pengaturan.png" alt="Ubah profil"></div><figcaption>Ubah profil</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-41-pengaturan-validasi-sandi.png" alt="Galat sandi tidak sama"></div><figcaption>Galat sandi tidak sama</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-42-pengaturan-font-besar.png" alt="Ukuran font Besar"></div><figcaption>Ukuran font Besar</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Halaman utuh</p><figure class="phone"><div class="frame"><img src="screens/member-40-pengaturan-p1.png" alt="Halaman utuh"></div><figcaption>Bagian 1 dari 2</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-40-pengaturan-p2.png" alt="Halaman utuh"></div><figcaption>Bagian 2 dari 2</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Tiga kartu: <b>Ubah Profil</b>, <b>Kode Sandi</b>, <b>Ukuran Font</b>.</li><li>Profil: nama lengkap, alamat, universitas, tanggal lahir (format BB-TT, contoh 08-25), dan Nomor WA yang terkunci dengan petunjuk bahwa perubahan lewat Leader &rarr; Admin.</li><li>Kode Sandi: saat ini, baru (minimal 6 karakter), ulangi baru.</li><li>Ukuran Font: kontrol segmen Kecil (0,9), Normal (1), Besar (1,15), Sangat besar (1,3) dan ayat contoh Lukas 16:10.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li><b>Simpan profil</b>: tersimpan dengan pesan hijau &ldquo;Profil tersimpan.&rdquo;, atau pesan galat merah dari validasi. Pesan hilang saat isian diubah.</li><li><b>Ubah kode sandi</b>: bila baru &ne; ulangan &rarr; <i>&ldquo;Kode sandi baru dan ulangannya tidak sama.&rdquo;</i>; sandi lama salah atau kurang dari 6 karakter &rarr; pesan galat; berhasil &rarr; <i>&ldquo;Kode sandi diubah.&rdquo;</i> dan kolom dikosongkan.</li><li><b>Ukuran Font</b>: berlaku seketika di seluruh halaman dan disimpan di perangkat.</li><li>Tombol <b>Kembali</b> di bilah atas kembali ke layar sebelumnya (atau Home bila tak ada riwayat).</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Ubah Profil:</b> nama wajib diisi (<i>&ldquo;Nama tidak boleh kosong.&rdquo;</i>). Alamat, universitas, dan tanggal lahir hanya tampil bagi akun yang tertaut ke anggota CG. Mengubah nama ikut memperbarui nama dan inisial pada daftar anggota CG (dan nama Leader bila yang mengubah adalah Leader). Format tanggal lahir BB-TT hanya berupa petunjuk, belum divalidasi.</li><li><b>Nomor WA terkunci</b> karena menjadi identitas masuk; perubahan lewat Leader &rarr; Admin. Seberapa luas profil boleh diubah sendiri masih butuh konfirmasi (PRD &sect;9).</li><li><b>Kode Sandi:</b> urutan pemeriksaan: (1) kode baru dan ulangannya harus sama, (2) kode saat ini harus benar (<i>&ldquo;Kode sandi saat ini salah.&rdquo;</i>), (3) kode baru minimal <b>6 karakter</b> (<i>&ldquo;Kode sandi baru minimal 6 karakter.&rdquo;</i>). Bila lolos: &ldquo;Kode sandi diubah.&rdquo; dan isian dikosongkan.</li><li><b>Ukuran Font:</b> Kecil 0,9; Normal 1; Besar 1,15; Sangat besar 1,3. Berlaku seketika di seluruh aplikasi dan disimpan di perangkat (bukan per akun).</li><li><b>Siapa:</b> semua peran. Super Admin dan Coach tidak tertaut ke anggota CG sehingga hanya dapat mengubah nama. <b>Khusus prototipe:</b> perubahan disimpan di <i>localStorage</i> dan kata sandi disimpan polos.</li></ul></div>
+  <p class="rolenote"><b>Perbedaan peran.</b> Alamat, universitas, dan tanggal lahir hanya muncul untuk akun yang punya data anggota CG; Super Admin dan Coach hanya mengubah nama.</p>
+</article>
+<article class="screen" id="m-tentang">
+  <header><h3>Tentang SDA &amp; Ajukan Pelayanan</h3><span class="route">/tentang (layar tumpuk)</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/member-50-tentang.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Seluruh halaman &middot; ditampilkan utuh dalam 3 bagian berurutan (kiri ke kanan)</p><figure class="phone"><div class="frame"><img src="screens/member-50-tentang-p1.png" alt="Seluruh halaman (bagian 1 dari 3)"></div><figcaption>Bagian 1 dari 3</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-50-tentang-p2.png" alt="Seluruh halaman (bagian 2 dari 3)"></div><figcaption>Bagian 2 dari 3</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/member-50-tentang-p3.png" alt="Seluruh halaman (bagian 3 dari 3)"></div><figcaption>Bagian 3 dari 3</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Penjelasan Tim Sumber Daya Aktifis (SDA) dan semboyan &ldquo;1 orang, 1 Care Group, 1 pelayanan&rdquo;.</li><li><b>Peran Pelayanan</b>: Greeter, Catcher, Care Group, Leader, Pengurus Care Group, Coach, Shepherd, tiap peran dengan lencana warna dan uraian.</li><li><b>Ajukan Pelayanan</b> (Anggota yang sudah member): daftar pilihan radio, <b>Alasan &amp; Motivasi</b>, <b>Kesibukan Saat Ini</b>, riwayat pengajuan.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Pilih satu peran (kartu menyorot biru) &rarr; isi dua kolom wajib &rarr; <b>Kirim Pengajuan</b>: tampil &ldquo;Pengajuan terkirim&rdquo;, form dikosongkan, pengajuan masuk ke riwayat dengan lencana <i>Menunggu</i> (berganti <i>Sudah ditinjau</i> setelah Leader/Admin menandai).</li><li>Anggota yang belum member melihat kartu terkunci &ldquo;Pelayanan Belum Terbuka&rdquo; (arahkan ke progres di Home). Peran selain Anggota tidak melihat bagian pengajuan.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Fungsi:</b> menjelaskan Tim SDA dan tujuh peran pelayanan (Greeter, Catcher, Care Group, Leader, Pengurus Care Group, Coach, Shepherd) dan menjadi pintu <i>Ajukan Pelayanan</i> bagi Anggota yang sudah member.</li><li><b>Siapa yang bisa mengajukan:</b> hanya akun berperan Anggota, dan hanya bila tahap perjalanannya sudah <i>Member Care Group</i> atau lebih (di Home: hadir 4 pertemuan). Anggota yang belum member melihat kartu terkunci; Ketua Komsel, Super Admin, dan Coach tidak melihat bagian pengajuan.</li><li><b>Aturan form:</b> pilih satu dari 6 peran (semua peran kecuali &ldquo;Care Group&rdquo; sebagai konsep); <b>Alasan &amp; Motivasi</b> dan <b>Kesibukan Saat Ini</b> wajib diisi agar Leader dapat menyesuaikan jadwal.</li><li><b>Alur status pengajuan:</b> <i>Menunggu</i> &harr; <i>Sudah ditinjau</i>. Penanda ini hanya menandai bahwa pengajuan sudah dilihat, bukan keputusan menerima atau menolak; Ketua Komsel (CG sendiri) dan Super Admin (semua CG) dapat membolak-balik. Anggota hanya melihat status di riwayat; belum ada notifikasi balik ke pemohon.</li><li><b>Dampak:</b> pengajuan baru menambah notifikasi dan lencana angka pada tab Pengajuan Pelayanan milik Ketua Komsel dan Super Admin.</li></ul></div>
+  </article></section><section class="sec " id="leader"><div class="sec-head"><span class="num">4</span><div><h2>Peran Ketua Komsel (Andra Wijaya)</h2><p class="lead">Memiliki semua yang dimiliki Anggota (kecuali tab Presensi yang digantikan Admin) ditambah pengelolaan Care Group-nya.</p></div></div><h3 class="grp">4.1 Home &amp; Program CG</h3>
+<article class="screen" id="l-home">
+  <header><h3>Home (Ketua Komsel)</h3><span class="route">/</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/leader-01-home.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/leader-03-home-notifikasi.png" alt="Notifikasi Leader"></div><figcaption>Notifikasi Leader</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Seluruh halaman &middot; ditampilkan utuh dalam 4 bagian berurutan (kiri ke kanan)</p><figure class="phone"><div class="frame"><img src="screens/leader-02-home-p1.png" alt="Seluruh halaman (bagian 1 dari 4)"></div><figcaption>Bagian 1 dari 4</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/leader-02-home-p2.png" alt="Seluruh halaman (bagian 2 dari 4)"></div><figcaption>Bagian 2 dari 4</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/leader-02-home-p3.png" alt="Seluruh halaman (bagian 3 dari 4)"></div><figcaption>Bagian 3 dari 4</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/leader-02-home-p4.png" alt="Seluruh halaman (bagian 4 dari 4)"></div><figcaption>Bagian 4 dari 4</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Struktur sama dengan Anggota, ditambah kartu <b>Kehadiran Belum Lengkap</b> di atas Temu Firman: menyebut pertemuan terakhir yang kehadirannya belum terisi penuh (&ldquo;baru diisi x dari y anggota&rdquo;) dan batas edit (14 hari).</li><li>Grid ikon (8): Temu Firman, Care Group, Presensi, <b>Jadwal</b>, <b>Panel Admin</b>, Q&amp;A, Pengaturan, Profil. (Ikon Pelayanan dan Tentang SDA milik Anggota digantikan.)</li><li>Notifikasi tambahan: kehadiran belum lengkap, jumlah pengajuan pelayanan baru, dan status permintaan pindah CG yang diteruskan.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Ketuk <i>Isi kehadiran</i> pada kartu &rarr; Panel Admin, tab Kehadiran.</li><li>Ikon <b>Jadwal</b> &rarr; layar Jadwal (tumpuk); <b>Panel Admin</b> &rarr; tab Admin; <b>Presensi</b> &rarr; layar Presensi (tumpuk, karena bukan tab bagi Leader).</li><li>Notifikasi yang punya tujuan membawa ke tab Admin yang relevan (Kehadiran atau Pengajuan).</li><li>Sisa interaksi (sheet, karosel, pengumuman, Q&amp;A) sama dengan Anggota (bagian 3.1&ndash;3.4).</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Siapa:</b> akun berperan Ketua Komsel. Sama seperti Anggota (streak, Temu Firman, Faithful Journey, kartu keanggotaan) ditambah kartu pengingat dan ikon pengelolaan.</li><li><b>Kartu Kehadiran Belum Lengkap:</b> mengambil pertemuan terbaru yang tanggalnya hari ini atau sebelumnya, belum terkunci (&le; 14 hari), dan jumlah anggota yang sudah tercatat kehadirannya kurang dari jumlah anggota CG. Teks &ldquo;baru diisi x dari y anggota&rdquo; + batas edit (tanggal pertemuan + 14 hari). Anggota dianggap &ldquo;sudah tercatat&rdquo; bila namanya pernah disentuh pada pertemuan itu, termasuk yang ditandai tidak hadir; anggota baru yang ditambahkan kemudian membuat pertemuan lama kembali dianggap belum lengkap.</li><li><b>Notifikasi tambahan Leader:</b> (a) kehadiran belum lengkap (paling atas); (b) jumlah pengajuan pelayanan baru dari CG sendiri yang belum ditinjau; (c) status permintaan pindah CG anggotanya yang sudah diputuskan Admin (dipindahkan / ditolak), satu butir per permintaan. Butir umum (Temu Firman, pertemuan CG, ulang tahun, pengumuman) sama dengan Anggota.</li><li><b>Grid ikon (8):</b> Pelayanan dan Tentang SDA milik Anggota diganti Jadwal dan Panel Admin; Presensi tetap ada tetapi membuka layar tumpuk karena tab Presensi digantikan tab Admin.</li></ul></div>
+  <p class="rolenote"><b>Perbedaan peran.</b> Tab bar: Home &middot; Care Group &middot; Firman &middot; <b>Admin</b> &middot; Profil (Presensi diganti Admin).</p>
+</article>
+<article class="screen short" id="l-att">
+  <header><h3>Program CG &rarr; Kehadiran (dapat diedit)</h3><span class="route">/komsel?tab=kehadiran</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/leader-10-komsel-kehadiran-editable.png" alt="Sheet Kehadiran, mode Leader"></div><figcaption>Sheet Kehadiran, mode Leader</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Sama dengan tampilan Anggota, tetapi setiap baris anggota adalah tombol dan kolom <b>Keterangan</b> muncul di bawah anggota yang tidak hadir.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Ketuk nama anggota: beralih Hadir/Tidak hadir; hitungan &ldquo;x/y hadir&rdquo; ikut berubah.</li><li>Kolom <b>Keterangan (opsional, misal: Sakit)</b>: disimpan saat kolom ditinggalkan (blur).</li><li>Pertemuan lebih dari 14 hari lalu terkunci: ikon gembok + &ldquo;Terkunci&rdquo; dan catatan tanggal batas; baris menjadi hanya baca, keterangan tampil sebagai teks miring.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Siapa yang dapat mengubah:</b> hanya Ketua Komsel. Anggota biasa hanya membaca.</li><li><b>Aturan:</b> ketuk nama = beralih hadir / tidak hadir. Hitungan &ldquo;x/y hadir&rdquo; dan tanda &ldquo;sudah diisi&rdquo; ikut berubah. Keterangan (mis. Sakit) hanya muncul untuk yang tidak hadir, disimpan saat kolom ditinggalkan, dan tidak terhapus bila status dibalik lalu dikembalikan.</li><li><b>Kunci 14 hari:</b> pertemuan yang lebih dari 14 hari lalu terkunci permanen (gembok, tanggal batas, baris menjadi hanya baca). Kunci berlaku pada <i>siapa yang hadir</i>, bukan pada isi agenda pertemuan.</li><li><b>Dampak:</b> perubahan langsung memengaruhi streak anggota, progres Bertumbuh, rata-rata kehadiran, statistik Leader dan Coach, serta kartu pengingat di Home.</li></ul></div>
+  </article><h3 class="grp">4.2 Panel Admin (8 tab)</h3><p class="note">Panel Admin Ketua Komsel: judul &ldquo;Ketua Komsel &middot; nama CG&rdquo; dan <b>chip tab</b> yang digeser horizontal (8 tab; tab aktif gelap; lencana angka pada <i>Pengajuan Pelayanan</i>). Tab dipilih lewat parameter <code>?tab=</code> sehingga dapat dibuka langsung dari Home atau notifikasi.</p>
+<article class="screen" id="l-adm-peserta">
+  <header><h3>Panel Admin &rarr; Peserta Komsel</h3><span class="route">/admin?tab=peserta</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/leader-20-admin-peserta.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/leader-30-admin-peserta-detail.png" alt="Anggota diperluas"></div><figcaption>Anggota diperluas</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Seluruh tab &middot; ditampilkan utuh dalam 2 bagian berurutan (kiri ke kanan)</p><figure class="phone"><div class="frame"><img src="screens/leader-20-admin-peserta-p1.png" alt="Seluruh tab (bagian 1 dari 2)"></div><figcaption>Bagian 1 dari 2</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/leader-20-admin-peserta-p2.png" alt="Seluruh tab (bagian 2 dari 2)"></div><figcaption>Bagian 2 dari 2</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li><b>Permintaan Pindah CG</b> (anggota, tujuan, alasan opsional), riwayat status (Menunggu Admin, dipindahkan, ditolak).</li><li><b>Tambah Peserta</b>: nama (wajib), HP, alamat, universitas, tanggal lahir BB-TT.</li><li><b>Daftar anggota</b> dengan lencana peran.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li><b>Teruskan ke Admin</b>: anggota (selain Leader) dan CG tujuan wajib; sukses &rarr; &ldquo;Permintaan diteruskan ke Admin Utama.&rdquo;; Admin Utama yang memindahkan.</li><li><b>Tambah</b> peserta: nama kosong tidak diproses; isian dikosongkan setelah tambah.</li><li>Ketuk nama anggota: membuka rincian (telepon, alamat, universitas, tanggal lahir) dan tombol <b>Naikkan ke &hellip;</b> (tangga: Anggota &rarr; Pengurus CG &rarr; Calon Leader &rarr; Kandidat Leader; Kandidat &rarr; Leader hanya oleh Super Admin).</li><li>Hasil kenaikan tampil di banner hijau (dapat ditutup X); bila membuat akun Ketua Komsel baru, banner memuat Nomor WA dan kata sandi untuk disampaikan; galat tampil merah.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Permintaan Pindah CG (alur):</b> Ketua Komsel tidak memindahkan sendiri; ia <i>meneruskan</i> ke Admin Utama. Status: <i>Menunggu Admin</i> &rarr; <i>dipindahkan</i> (anggota keluar dari CG asal dan masuk CG tujuan sebagai &ldquo;Anggota&rdquo;; akun yang tertaut ikut berpindah) atau <i>ditolak</i>. Anggota pemohon dan Leader menerima notifikasi status.</li><li><b>Validasi:</b> anggota (selain Leader) dan CG tujuan wajib, CG tujuan harus berbeda, dan satu anggota hanya boleh punya satu permintaan yang masih menunggu (<i>&ldquo;&hellip; sudah punya permintaan pindah yang menunggu Admin.&rdquo;</i>). Alasan opsional.</li><li><b>Tambah Peserta:</b> hanya nama yang wajib; peserta tercatat dengan peran <i>Anggota Baru</i> dan belum punya akun login (akun dibuat Super Admin, atau otomatis saat dinaikkan menjadi Kandidat Leader).</li><li><b>Naikkan peran (satu tahap setiap kali):</b> Anggota Baru/Anggota &rarr; Pengurus CG &rarr; Calon Leader &rarr; Kandidat Leader. Tidak boleh melompat. <b>Kandidat Leader &rarr; Leader hanya oleh Super Admin</b> (tab Komsel). Tahap tertinggi lewat panel ini adalah Kandidat Leader.</li><li><b>Saat mencapai Kandidat Leader</b> orang itu mendapat akses Ketua Komsel untuk CG yang sama (co-leader): akun Anggota yang ada ditingkatkan menjadi Ketua Komsel; bila belum punya akun, dibuat akun baru dengan Nomor WA anggota itu dengan kata sandi acak yang ditampilkan sekali di banner hijau. Syarat: Nomor HP terisi dan belum dipakai akun lain; akun demo bawaan tidak dapat diubah otomatis.</li><li><b>Batasan:</b> promosi hanya satu arah (belum ada penurunan atau pencabutan akses; PRD &sect;9). Detail kontak anggota (telepon, alamat, universitas, tanggal lahir) hanya terlihat oleh Ketua Komsel dan Super Admin.</li></ul></div>
+  </article>
+<article class="screen" id="l-adm-kehadiran">
+  <header><h3>Panel Admin &rarr; Kehadiran</h3><span class="route">/admin?tab=kehadiran</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/leader-21-admin-kehadiran.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Seluruh tab &middot; ditampilkan utuh dalam 2 bagian berurutan (kiri ke kanan)</p><figure class="phone"><div class="frame"><img src="screens/leader-21-admin-kehadiran-p1.png" alt="Seluruh tab (bagian 1 dari 2)"></div><figcaption>Bagian 1 dari 2</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/leader-21-admin-kehadiran-p2.png" alt="Seluruh tab (bagian 2 dari 2)"></div><figcaption>Bagian 2 dari 2</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Daftar pertemuan dengan kehadiran per anggota; sumber data sama dengan sheet Kehadiran di Program CG.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Ketuk nama untuk menandai hadir; keterangan untuk yang tidak hadir; filter anggota; 2 pertemuan per halaman + <i>Tampilkan lebih banyak</i>.</li><li>Terkunci setelah 14 hari. Bila belum ada pertemuan: arahan membuat jadwal di tab Jadwal Komsel.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Fungsi:</b> tempat utama Ketua Komsel mengisi kehadiran. Tampilan, aturan ketuk, keterangan, dan kunci <b>14 hari</b> identik dengan sheet Kehadiran (4.1) karena memakai data yang sama.</li><li><b>Aturan:</b> pertemuan diurutkan dari yang terbaru, 2 per halaman; filter anggota hanya mengubah tampilan, tidak data. Pertemuan dibuat di tab Jadwal Komsel; tanpa pertemuan, layar menyarankan membuatnya lebih dulu.</li><li><b>Sumber hitung:</b> rata-rata kehadiran di Statistik = total hadir &divide; (pertemuan lampau &times; anggota); pertemuan hari ini belum dihitung sebagai pertemuan lampau.</li></ul></div>
+  </article>
+<article class="screen short" id="l-adm-profil">
+  <header><h3>Panel Admin &rarr; Profil CG</h3><span class="route">/admin?tab=profil</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/leader-22-admin-profil-p1.png" alt="Halaman utuh"></div><figcaption>Halaman utuh</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li><b>Deskripsi Care Group</b> (tampil di Program CG) dan <b>Jobdesk Pengurus CG</b> (satu butir per baris; tampil di Program CG &rarr; Jobdesk Peran).</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li><b>Simpan</b> pada tiap kartu menampilkan &ldquo;Tersimpan.&rdquo; selama sekitar 2,5 detik.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Hak ubah:</b> hanya Ketua Komsel CG tersebut. Anggota, Super Admin, dan Coach hanya membaca hasilnya di Program CG; Super Admin dan Coach tidak punya editor ini.</li><li><b>Deskripsi Care Group:</b> satu teks bebas (seperti bio) yang menimpa isi sebelumnya, bukan daftar kiriman; tampil di kartu profil Program CG.</li><li><b>Jobdesk Pengurus CG:</b> satu butir per baris; baris kosong dibuang. Berlaku untuk CG ini saja dan tampil di Program CG &rarr; Jobdesk Peran dengan lencana &ldquo;Diatur Leader&rdquo;. Sebelum diedit, dipakai tiga butir bawaan.</li><li><b>Umpan balik:</b> &ldquo;Tersimpan.&rdquo; tampil sekitar 2,5 detik. Moto, jadwal rutin, dan lokasi CG belum dapat diedit dari sini (PRD &sect;9).</li></ul></div>
+  </article>
+<article class="screen short" id="l-adm-statistik">
+  <header><h3>Panel Admin &rarr; Statistik</h3><span class="route">/admin?tab=statistik</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/leader-23-admin-statistik-p1.png" alt="Halaman utuh"></div><figcaption>Halaman utuh</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Ringkasan (jumlah anggota, rata-rata kehadiran pertemuan) dan tiga kartu cakupan tingkat: <b>Bertumbuh</b> (kehadiran CG), <b>Beranting</b> (mengajak orang baru), <b>Berakar</b> (baca Alkitab harian) dengan lencana jumlah anggota per tingkat.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Hanya baca. Berakar hanya menghitung anggota yang punya akun login (dijelaskan di catatan kartu).</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Cakupan CG sendiri.</b> <b>Anggota</b> = jumlah anggota saat ini. <b>Rata-rata kehadiran</b> = total hadir &divide; (pertemuan yang sudah lewat &times; jumlah anggota), dibulatkan; &ldquo;-&rdquo; bila belum ada pertemuan lampau.</li><li><b>Kartu cakupan tingkat</b> (&ldquo;x dari y anggota sudah mencapai minimal satu tingkat&rdquo;): untuk setiap anggota dihitung tingkatnya dengan aturan yang sama seperti Faithful Journey (3.3). x = anggota yang memegang tingkat terendah atau lebih, y = anggota yang dihitung. Lencana &ldquo;tingkat: n&rdquo; menunjukkan jumlah anggota yang <i>tertinggi</i> di tingkat itu (satu orang dihitung sekali); tingkat dengan 0 anggota tidak ditampilkan.</li><li><b>Sumber:</b> Bertumbuh = kehadiran per anggota di seluruh pertemuan CG; Beranting = catatan Ajak Orang Baru per anggota; Berakar = hari Temu Firman per akun. <b>Berakar hanya menghitung anggota yang punya akun login</b>; anggota tanpa akun dikeluarkan dari pembagi (catatan kartu: &ldquo;m dari n anggota&rdquo;), bukan dihitung nol.</li><li><b>Siapa:</b> hanya Ketua Komsel CG tersebut; Coach melihat versi gabungan (6.2). Layar hanya baca.</li></ul></div>
+  </article>
+<article class="screen short" id="l-adm-pengajuan">
+  <header><h3>Panel Admin &rarr; Pengajuan Pelayanan</h3><span class="route">/admin?tab=pengajuan</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/leader-24-admin-pengajuan.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Kartu per pengajuan anggota CG: nama, peran yang diajukan, tanggal, Alasan &amp; Motivasi, Kesibukan Saat Ini, lencana Baru / Sudah ditinjau. Angka pada chip tab menandakan jumlah yang belum ditinjau.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Ketuk <b>Tandai sudah ditinjau</b> / <b>Tandai belum ditinjau</b> (bolak-balik). Status tampil juga di riwayat pengajuan Anggota.</li><li>Keadaan kosong: &ldquo;Belum ada pengajuan&rdquo;.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Cakupan:</b> hanya pengajuan dari anggota CG sendiri; Super Admin melihat semua CG. Kartu memuat peran yang diajukan, alasan, dan kesibukan.</li><li><b>Alur status:</b> <i>Baru</i> &harr; <i>Sudah ditinjau</i> lewat tombol tandai (bisa dibalik). Ini penanda sudah dilihat, bukan persetujuan atau penolakan; keputusan penempatan pelayanan terjadi di luar aplikasi.</li><li><b>Notifikasi:</b> jumlah pengajuan yang masih <i>Baru</i> ditampilkan sebagai lencana angka pada chip tab dan sebagai butir notifikasi Ketua Komsel. Anggota pemohon melihat statusnya di riwayat pengajuan (Menunggu / Sudah ditinjau).</li></ul></div>
+  </article>
+<article class="screen short" id="l-adm-presensi">
+  <header><h3>Panel Admin &rarr; Presensi Pelayanan</h3><span class="route">/admin?tab=presensi</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/leader-25-admin-presensi-p1.png" alt="Halaman utuh"></div><figcaption>Halaman utuh</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Daftar presensi pelayanan mandiri anggota CG (nama, bidang, tanggal, catatan, lencana Hadir).</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Hanya baca. Kosong: &ldquo;Belum ada presensi&rdquo;.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Cakupan:</b> presensi pelayanan yang dicatat sendiri oleh anggota CG ini (nama, bidang, tanggal, catatan). Hanya baca; urut dari yang terbaru. Presensi diisi mandiri sehingga tidak terverifikasi.</li><li><b>Dampak:</b> data yang sama dihitung pada Rekap Pelayanan Super Admin (jumlah orang berbeda per bidang).</li></ul></div>
+  </article>
+<article class="screen short" id="l-adm-jadwal">
+  <header><h3>Panel Admin &rarr; Jadwal Komsel</h3><span class="route">/admin?tab=jadwal</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/leader-26-admin-jadwal-p1.png" alt="Halaman utuh"></div><figcaption>Bagian 1 dari 2</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/leader-26-admin-jadwal-p2.png" alt="Halaman utuh"></div><figcaption>Bagian 2 dari 2</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Form <b>Buat Jadwal Pertemuan Komsel</b> (tanggal, topik/renungan, deskripsi); jam dan lokasi otomatis dari jadwal rutin; daftar semua pertemuan.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li><b>Tambah Jadwal</b> (tanggal dan topik wajib).</li><li>Pertemuan yang akan datang punya tombol <b>Edit</b> yang mengubah kartu menjadi form (Batal / Simpan); yang sudah lewat memakai lencana &ldquo;Sudah berlalu&rdquo; dan tidak bisa diedit.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Fungsi:</b> membuat jadwal pertemuan CG. Tanggal dan topik wajib; deskripsi opsional. Jam dan lokasi tidak diisi manual: mengikuti jadwal rutin CG.</li><li><b>Efek samping:</b> membuat pertemuan juga membuat agenda &ldquo;Pertemuan [nama CG]&rdquo; (kategori Care Group) di layar Jadwal serta membuka kartu absensi untuk pertemuan itu. Pertemuan yang tanggalnya sudah lewat ditandai &ldquo;Sudah berlalu&rdquo; dan tidak bisa diedit; yang akan datang dapat diedit (tanggal, topik, deskripsi). Mengedit pertemuan belum memperbarui agenda yang dibuat otomatis di Jadwal (prototipe).</li><li><b>Berbeda dari kunci 14 hari:</b> kunci 14 hari mengatur siapa yang boleh mengubah <i>kehadiran</i>; pengeditan agenda dibatasi oleh apakah pertemuan sudah lewat.</li></ul></div>
+  </article>
+<article class="screen short" id="l-adm-khusus">
+  <header><h3>Panel Admin &rarr; Jadwal Khusus</h3><span class="route">/admin?tab=khusus</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/leader-27-admin-khusus.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Form acara di luar pertemuan rutin (mis. makan bersama): nama acara, tanggal, jam, lokasi, catatan; daftar acara khusus. Tampil di layar Jadwal kategori <i>Acara Khusus</i>.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li><b>Tambah</b>: nama dan tanggal wajib.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Fungsi:</b> mencatat acara di luar pertemuan rutin (mis. makan bersama). Nama acara dan tanggal wajib; jam, lokasi, catatan opsional. Disimpan sebagai agenda kategori <i>Acara Khusus</i>.</li><li><b>Cakupan:</b> agenda tampil di layar Jadwal untuk semua peran yang membuka Jadwal. Daftar di tab ini memuat semua acara khusus, bukan hanya buatan CG sendiri; belum ada edit atau hapus.</li></ul></div>
+  </article><h3 class="grp">4.3 Jadwal</h3>
+<article class="screen" id="l-jadwal">
+  <header><h3>Jadwal</h3><span class="route">/jadwal (layar tumpuk)</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/leader-40-jadwal.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Seluruh halaman &middot; ditampilkan utuh dalam 2 bagian berurutan (kiri ke kanan)</p><figure class="phone"><div class="frame"><img src="screens/leader-40-jadwal-p1.png" alt="Seluruh halaman (bagian 1 dari 2)"></div><figcaption>Bagian 1 dari 2</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/leader-40-jadwal-p2.png" alt="Seluruh halaman (bagian 2 dari 2)"></div><figcaption>Bagian 2 dari 2</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Judul, chip filter kategori (Semua, Ibadah, Care Group, Coaching, Training, Acara Khusus), dan agenda dikelompokkan per tanggal; tiap kartu memuat judul, jam, lokasi, catatan, dan lencana kategori berwarna.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Ketuk chip: menyaring daftar (chip aktif biru); chip digeser horizontal. Kosong: &ldquo;Belum ada agenda untuk kategori ini.&rdquo;</li><li>Kartu tidak dapat diketuk. Dibuka dari ikon Jadwal di Home (Leader, Super Admin, Coach); lihat Keputusan Terbuka e.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Sumber:</b> satu daftar agenda gereja yang sama untuk semua pengguna (tidak disaring per CG). Isinya: agenda Ibadah/Training dari Super Admin (tab Event), Coaching dari Super Admin dan Coach, pertemuan Care Group dari Ketua Komsel (otomatis saat membuat jadwal komsel), dan Acara Khusus dari Ketua Komsel.</li><li><b>Aturan tampilan:</b> diurutkan menurut tanggal dan jam, dikelompokkan per tanggal; seluruh agenda tampil, termasuk yang sudah lewat. Filter kategori: Semua, Ibadah, Care Group, Coaching, Training, Acara Khusus.</li><li><b>Keterkaitan:</b> agenda yang memiliki penanda tonggak (First/Second/Third Coaching, CG Leader Training, CG Coach Training) dipakai Profil &rarr; Shema Growth untuk teks &ldquo;Berikutnya [tanggal]&rdquo;; agenda Coaching mendatang masuk notifikasi Coach (maks. 2). Agenda buatan Coach dan First/Second Coaching sama-sama berkategori Coaching sehingga bercampur (PRD &sect;9).</li><li><b>Siapa:</b> ikon Jadwal hanya ada di Home Ketua Komsel, Super Admin, dan Coach; Anggota belum punya jalan masuk (keputusan terbuka e).</li></ul></div>
+  </article></section><section class="sec " id="superadmin"><div class="sec-head"><span class="num">5</span><div><h2>Peran Super Admin (Pdt. Budi Santoso)</h2><p class="lead">Mengelola seluruh Care Group, pengguna, materi, event, dan rekap pelayanan.</p></div></div><h3 class="grp">5.1 Home</h3>
+<article class="screen" id="s-home">
+  <header><h3>Home (Super Admin)</h3><span class="route">/</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/superadmin-01-home.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/superadmin-03-home-notifikasi.png" alt="Notifikasi Super Admin"></div><figcaption>Notifikasi Super Admin</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Seluruh halaman &middot; ditampilkan utuh dalam 3 bagian berurutan (kiri ke kanan)</p><figure class="phone"><div class="frame"><img src="screens/superadmin-02-home-p1.png" alt="Seluruh halaman (bagian 1 dari 3)"></div><figcaption>Bagian 1 dari 3</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/superadmin-02-home-p2.png" alt="Seluruh halaman (bagian 2 dari 3)"></div><figcaption>Bagian 2 dari 3</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/superadmin-02-home-p3.png" alt="Seluruh halaman (bagian 3 dari 3)"></div><figcaption>Bagian 3 dari 3</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Hero tanpa tombol streak (tidak punya CG). Kartu Temu Firman.</li><li>Grid ikon (7): Panel Admin, Care Group, Temu Firman, Jadwal, <b>Doa</b>, Profil, Pengaturan.</li><li>Tiga kartu angka (Care Group, Peserta, Agenda mendatang); banner <b>Perlu tindakan</b> (pendaftar baru &middot; permintaan pindah CG).</li><li><b>Rekap Pelayanan Member</b> (4 bidang teratas) dengan tautan <i>Rekap lengkap</i>, daftar <b>Semua Care Group</b>, dan Pengumuman.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Banner <i>Perlu tindakan</i> &rarr; tab Admin. <i>Rekap lengkap</i> &rarr; Panel Admin, tab Rekap Pelayanan.</li><li>Ikon Doa &rarr; layar Pokok Doa; Jadwal &rarr; layar Jadwal (tumpuk).</li><li>Notifikasi: pendaftar baru (&rarr; Data User), permintaan pindah dari Leader (&rarr; Peserta), pengajuan pelayanan belum ditinjau (&rarr; Pengajuan), pengumuman.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Siapa:</b> akun Super Admin; tidak punya CG sehingga tanpa streak, kartu keanggotaan, dan Pertemuan Berikutnya. Tidak menerima notifikasi Temu Firman.</li><li><b>Tiga kartu angka:</b> <b>Care Group</b> = jumlah seluruh CG; <b>Peserta</b> = jumlah seluruh anggota di semua CG; <b>Agenda</b> = jumlah agenda yang tanggalnya hari ini atau sesudahnya.</li><li><b>Banner Perlu tindakan</b> tampil bila ada pendaftar baru atau permintaan pindah CG yang menunggu, dengan hitungan masing-masing.</li><li><b>Rekap Pelayanan Member:</b> empat bidang teratas, diurutkan dari yang paling banyak <i>orang berbeda</i> melakukan presensi (bukan jumlah presensi); detail di tab Rekap Pelayanan. <b>Semua Care Group:</b> nama, Ketua, dan jumlah orang.</li><li><b>Notifikasi Super Admin:</b> (1) jumlah pendaftar baru menunggu persetujuan + nama-namanya &rarr; Data User; (2) jumlah permintaan pindah CG dari Leader yang menunggu &rarr; Peserta; (3) jumlah pengajuan pelayanan yang belum ditinjau dari semua CG &rarr; Pengajuan; (4) pengumuman terbaru. Butir muncul hanya selama ada yang menunggu.</li></ul></div>
+  <p class="rolenote"><b>Perbedaan peran.</b> Tab bar: Home &middot; Care Group &middot; Firman &middot; Admin &middot; Profil. Tab Care Group hanya menampilkan pesan &ldquo;Kelola komsel lewat Panel Admin&rdquo; plus Info Umum.</p>
+</article><h3 class="grp">5.2 Panel Admin (8 tab)</h3><p class="note">Panel Admin Super Admin: 8 chip tab yang digeser horizontal (<i>Renungan, Komsel, Peserta, Data User, Pengajuan Pelayanan, Rekap Pelayanan, Event, Jadwal Coaching</i>); tab aktif gelap; lencana angka pada Peserta (permintaan pindah), Data User (pendaftar baru), dan Pengajuan.</p>
+<article class="screen" id="s-adm-renungan">
+  <header><h3>Panel Admin &rarr; Renungan</h3><span class="route">/admin?tab=renungan</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/superadmin-20-admin-renungan.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Seluruh tab &middot; ditampilkan utuh dalam 2 bagian berurutan (kiri ke kanan)</p><figure class="phone"><div class="frame"><img src="screens/superadmin-20-admin-renungan-p1.png" alt="Seluruh tab (bagian 1 dari 2)"></div><figcaption>Bagian 1 dari 2</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/superadmin-20-admin-renungan-p2.png" alt="Seluruh tab (bagian 2 dari 2)"></div><figcaption>Bagian 2 dari 2</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Form <b>Tambah Renungan</b> (minggu, ayat, judul, ringkasan, pertanyaan diskusi satu per baris) dan daftar yang sudah ada.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li><b>Tambah</b>: judul dan ringkasan wajib. Hasilnya muncul sebagai materi mingguan di Program CG &rarr; Materi untuk semua CG.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Fungsi sebenarnya:</b> menambah <i>materi mingguan Program CG</i>, bukan renungan harian Temu Firman (Temuan 6). Judul dan ringkasan wajib; minggu, ayat, dan pertanyaan diskusi (satu per baris) opsional.</li><li><b>Aturan:</b> materi baru muncul paling atas pada Program CG &rarr; Materi untuk <b>semua</b> Care Group. Belum ada edit atau hapus. Hanya Super Admin yang dapat menambah.</li></ul></div>
+  </article>
+<article class="screen" id="s-adm-komsel">
+  <header><h3>Panel Admin &rarr; Komsel</h3><span class="route">/admin?tab=komsel</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/superadmin-21-admin-komsel.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Seluruh tab &middot; ditampilkan utuh dalam 2 bagian berurutan (kiri ke kanan)</p><figure class="phone"><div class="frame"><img src="screens/superadmin-21-admin-komsel-p1.png" alt="Seluruh tab (bagian 1 dari 2)"></div><figcaption>Bagian 1 dari 2</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/superadmin-21-admin-komsel-p2.png" alt="Seluruh tab (bagian 2 dari 2)"></div><figcaption>Bagian 2 dari 2</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Kartu tiap Care Group (kategori, jumlah anggota, hari-jam) dengan dua pilihan: <b>Ketua Komsel</b> (dari anggota) dan <b>Coach</b>; form <b>Buat Komsel Baru</b> di bawahnya.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Mengganti Ketua Komsel atau Coach lewat dropdown berlaku langsung.</li><li><b>Buat Komsel</b>: nama dan nama ketua wajib; kategori dipilih dari daftar; hari, jam, lokasi, frekuensi.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Fungsi:</b> menetapkan siapa Ketua Komsel dan Coach tiap CG, serta membuat CG baru. Perubahan dropdown berlaku langsung tanpa tombol simpan.</li><li><b>Ketua Komsel</b> dipilih dari anggota CG itu sendiri: orang terpilih berlabel Leader dan Leader sebelumnya turun menjadi Anggota. Inilah satu-satunya jalan <b>Kandidat Leader &rarr; Leader</b> (hanya Super Admin). Di prototipe hanya label peran dan nama Leader yang berubah; akun login tidak diubah otomatis.</li><li><b>Coach:</b> satu Coach per CG, dipilih dari akun berperan Coach (bukan anggota CG). Coach hanya melihat CG yang ditugaskan padanya di Panel Pembinaan.</li><li><b>Buat Komsel Baru:</b> nama dan nama ketua wajib; kategori dari 4 pilihan (Persekutuan 01, Kegiatan 02, Badan Pelayanan 03, Lainnya 04). Ketua tercatat sebagai anggota pertama. Kapasitas 4&ndash;15 hanya ditandai lewat lencana, tidak memblokir. Kode KKNN belum dibuat otomatis di prototipe.</li></ul></div>
+  </article>
+<article class="screen" id="s-adm-peserta">
+  <header><h3>Panel Admin &rarr; Peserta</h3><span class="route">/admin?tab=peserta</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/superadmin-22-admin-peserta.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Seluruh tab &middot; ditampilkan utuh dalam 3 bagian berurutan (kiri ke kanan)</p><figure class="phone"><div class="frame"><img src="screens/superadmin-22-admin-peserta-p1.png" alt="Seluruh tab (bagian 1 dari 3)"></div><figcaption>Bagian 1 dari 3</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/superadmin-22-admin-peserta-p2.png" alt="Seluruh tab (bagian 2 dari 3)"></div><figcaption>Bagian 2 dari 3</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/superadmin-22-admin-peserta-p3.png" alt="Seluruh tab (bagian 3 dari 3)"></div><figcaption>Bagian 3 dari 3</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li><b>Permintaan Pindah dari Leader</b>, total peserta, form <b>Tambah Peserta ke Care Group</b>, dan daftar anggota per CG.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Permintaan menunggu: <b>Pindahkan</b> atau <b>Tolak</b>; riwayat memakai lencana status. Keadaan kosong menjelaskan alurnya. Lencana angka pada chip tab menghitung yang menunggu.</li><li>Ketuk nama anggota membuka kontak dan kontrol memindahkan komsel. Form tambah: nama dan CG wajib.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Permintaan Pindah dari Leader:</b> hanya Super Admin yang memutuskan. <b>Pindahkan</b>: anggota keluar dari CG asal, masuk CG tujuan berperan Anggota, akun yang tertaut ikut berpindah CG; bila yang dipindahkan adalah Leader, CG asal menjadi &ldquo;Belum ditentukan&rdquo;. <b>Tolak</b>: keanggotaan tidak berubah. Status <i>menunggu</i> &rarr; <i>dipindahkan</i> / <i>ditolak</i> tidak dapat dibalik.</li><li><b>Dampak notifikasi:</b> pemohon (Anggota) dan Leader pengusul menerima notifikasi status; lencana angka pada chip tab dan butir notifikasi Super Admin berkurang setelah diputuskan.</li><li><b>Memindahkan langsung:</b> pada rincian anggota, kontrol &ldquo;Pindahkan ke komsel lain&rdquo; memindahkan tanpa permintaan Leader. <b>Tambah Peserta:</b> nama dan CG wajib; telepon, alamat, universitas opsional; peran awal <i>Anggota Baru</i>, belum punya akun login.</li><li><b>Total peserta</b> = jumlah anggota semua CG. Batas kapasitas 4&ndash;15 tidak memblokir penambahan atau pemindahan.</li></ul></div>
+  </article>
+<article class="screen" id="s-adm-user">
+  <header><h3>Panel Admin &rarr; Data User</h3><span class="route">/admin?tab=user</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/superadmin-23-admin-user.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Seluruh tab &middot; ditampilkan utuh dalam 2 bagian berurutan (kiri ke kanan)</p><figure class="phone"><div class="frame"><img src="screens/superadmin-23-admin-user-p1.png" alt="Seluruh tab (bagian 1 dari 2)"></div><figcaption>Bagian 1 dari 2</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/superadmin-23-admin-user-p2.png" alt="Seluruh tab (bagian 2 dari 2)"></div><figcaption>Bagian 2 dari 2</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li><b>Pendaftar Baru &middot; Menunggu Persetujuan</b> (nama, nomor, tanggal daftar, lencana Pending), form <b>Buat User Baru</b> (nama, Nomor WA, peran, CG bila Anggota), dan daftar <b>user terdaftar</b> dengan lencana peran.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Pendaftar: pilih Care Group; <b>Setujui</b> baru aktif setelah CG dipilih; sukses menampilkan kotak hijau berisi kata sandi yang dibuat sistem (&ldquo;sampaikan ke yang bersangkutan&rdquo;). <b>Tolak</b> menghapus pendaftar.</li><li>Buat User: galat (mis. nomor sudah dipakai) tampil merah; sukses menampilkan kata sandi sementara.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Pendaftar Baru (alur):</b> <i>Pending</i> &rarr; <b>Setujui</b> (aktif hanya setelah Care Group dipilih) atau <b>Tolak</b> (pendaftar dihapus). Saat disetujui: dibuat akun Anggota dengan peran <i>Anggota Baru</i>, tahap New Comer, kata sandi acak 8 karakter yang ditampilkan <b>sekali</b> di kotak hijau agar disampaikan manual ke yang bersangkutan. Tidak ada tampilan ulang atau fitur membuat ulang kata sandi.</li><li><b>Buat User Baru:</b> nama dan Nomor WA wajib; peran dipilih (Anggota, Ketua Komsel, Coach, Super Admin). Anggota wajib punya Care Group (<i>&ldquo;Anggota harus ditempatkan ke sebuah Care Group.&rdquo;</i>). Nomor yang sudah dipakai ditolak (<i>&ldquo;Nomor WA ini sudah terdaftar.&rdquo;</i>). Tahap awal: Anggota = New Comer, Ketua Komsel = Leader, Coach dan Super Admin = Coach.</li><li><b>Catatan penting:</b> membuat akun Ketua Komsel belum menjadikannya pemimpin CG tertentu; penetapan Leader dilakukan terpisah di tab Komsel (PRD &sect;9). Belum ada hapus user.</li><li><b>Siapa:</b> hanya Super Admin yang dapat menyetujui pendaftar dan membuat akun. Lencana angka pada chip tab = jumlah pendaftar yang menunggu.</li></ul></div>
+  </article>
+<article class="screen short" id="s-adm-pengajuan">
+  <header><h3>Panel Admin &rarr; Pengajuan Pelayanan</h3><span class="route">/admin?tab=pengajuan</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/superadmin-24-admin-pengajuan.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Seperti tab Leader tetapi lintas CG: kartu menyebut juga nama Care Group.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Tandai sudah/belum ditinjau; keadaan kosong tersedia.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Cakupan:</b> pengajuan pelayanan dari seluruh Care Group, diurutkan dari yang terbaru; kartu menyebut nama CG. Status <i>Baru</i> &harr; <i>Sudah ditinjau</i> dapat dibolak-balik dan hanya penanda sudah dilihat (bukan keputusan).</li><li><b>Dampak:</b> jumlah yang masih <i>Baru</i> tampil sebagai lencana angka pada chip tab dan sebagai notifikasi Super Admin; status yang sama terlihat oleh pemohon dan Ketua Komsel CG tersebut.</li></ul></div>
+  </article>
+<article class="screen" id="s-adm-rekap">
+  <header><h3>Panel Admin &rarr; Rekap Pelayanan</h3><span class="route">/admin?tab=rekap</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/superadmin-25-admin-rekap.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Seluruh tab &middot; ditampilkan utuh</p><figure class="phone"><div class="frame"><img src="screens/superadmin-25-admin-rekap-p1.png" alt="Seluruh tab"></div><figcaption>Seluruh tab</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Dua kartu angka (member yang melayani; bidang aktif) dan <b>Per Bidang</b> dengan bar proporsi.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Dropdown <b>Semua bidang</b> menyaring. Ketuk satu bidang membuka daftar nama (CG, jumlah presensi, tanggal terakhir). Kosong: &ldquo;Belum ada presensi pelayanan&rdquo;.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Sumber:</b> Presensi Pelayanan yang dicatat sendiri oleh anggota (tidak terverifikasi). <b>Member yang melayani</b> = jumlah orang berbeda di seluruh bidang; <b>Bidang pelayanan aktif</b> = bidang yang punya minimal satu presensi.</li><li><b>Hitung per bidang:</b> jumlah anggota = orang yang <i>berbeda</i> yang pernah presensi di bidang itu (satu orang tiga kali tetap 1). Bar proporsi dibanding bidang dengan anggota terbanyak. Urutan: anggota terbanyak lebih dulu, lalu nama bidang. Rincian per orang: nama, CG, jumlah presensi, dan tanggal terakhir.</li><li><b>Siapa:</b> hanya Super Admin; Ketua Komsel melihat daftar presensi CG sendiri (4.2). Tidak ada ekspor di prototipe.</li></ul></div>
+  </article>
+<article class="screen" id="s-adm-event">
+  <header><h3>Panel Admin &rarr; Event</h3><span class="route">/admin?tab=event</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/superadmin-26-admin-event.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Seluruh tab &middot; ditampilkan utuh dalam 2 bagian berurutan (kiri ke kanan)</p><figure class="phone"><div class="frame"><img src="screens/superadmin-26-admin-event-p1.png" alt="Seluruh tab (bagian 1 dari 2)"></div><figcaption>Bagian 1 dari 2</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/superadmin-26-admin-event-p2.png" alt="Seluruh tab (bagian 2 dari 2)"></div><figcaption>Bagian 2 dari 2</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Form <b>Tambah Event</b> (judul, tanggal, jam, kategori, lokasi, catatan) dan daftar semua event dengan lencana kategori.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li><b>Tambah</b>: judul dan tanggal wajib. Event tampil di layar Jadwal dan, untuk kategori Coaching, di notifikasi Coach.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Fungsi:</b> menambah agenda gereja. Judul dan tanggal wajib; jam, kategori (Ibadah, Care Group, Coaching, Training, Acara Khusus), lokasi, catatan.</li><li><b>Aturan:</b> agenda langsung tampil di layar Jadwal semua peran yang membuka Jadwal, terurut tanggal dan jam. Kategori Coaching mendatang juga masuk notifikasi Coach. Belum ada edit atau hapus; agenda yang dibuat di sini tidak memiliki penanda tonggak sehingga tidak memengaruhi teks &ldquo;Berikutnya&rdquo; pada Shema Growth.</li></ul></div>
+  </article>
+<article class="screen" id="s-adm-coaching">
+  <header><h3>Panel Admin &rarr; Jadwal Coaching</h3><span class="route">/admin?tab=coaching</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/superadmin-27-admin-coaching.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Seluruh tab &middot; ditampilkan utuh dalam 2 bagian berurutan (kiri ke kanan)</p><figure class="phone"><div class="frame"><img src="screens/superadmin-27-admin-coaching-p1.png" alt="Seluruh tab (bagian 1 dari 2)"></div><figcaption>Bagian 1 dari 2</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/superadmin-27-admin-coaching-p2.png" alt="Seluruh tab (bagian 2 dari 2)"></div><figcaption>Bagian 2 dari 2</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Sama dengan Event, tetapi kategori terkunci <i>Coaching</i> dan daftar hanya jadwal coaching.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Sama dengan Event.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Beda dengan Event:</b> kategori terkunci <i>Coaching</i> dan daftar hanya memuat agenda Coaching. Aturan lain sama: judul dan tanggal wajib, langsung tampil di Jadwal dan notifikasi Coach.</li><li><b>Catatan:</b> agenda ini bercampur dengan First/Second Coaching milik member pada kategori yang sama; belum ada kategori terpisah (PRD &sect;9).</li></ul></div>
+  </article><h3 class="grp">5.3 Doa</h3>
+<article class="screen" id="s-doa">
+  <header><h3>Pokok Doa</h3><span class="route">/doa (layar tumpuk)</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/superadmin-40-doa.png" alt="Daftar pokok doa"></div><figcaption>Daftar pokok doa</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/superadmin-41-doa-form.png" alt="Form tambah dibuka"></div><figcaption>Form tambah dibuka</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Halaman utuh</p><figure class="phone"><div class="frame"><img src="screens/superadmin-40-doa-p1.png" alt="Halaman utuh"></div><figcaption>Halaman utuh</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Judul, tombol <b>Tambah</b>, dan daftar pokok doa: nama, kategori (Kesehatan, Keluarga, Pekerjaan, Syukur, Lainnya), tanggal, isi, dan pil <b>Doakan &middot; n</b>.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li><b>Tambah</b> membuka form (Nama opsional, bawaan &ldquo;Anonim&rdquo;; Kategori; Pokok doa wajib) dan berubah menjadi <b>Tutup</b>; <b>Kirim</b> menambah ke daftar dan menutup form.</li><li><b>Doakan</b>: menambah hitungan satu kali per pengguna lalu menjadi &ldquo;Sudah didoakan&rdquo; (hijau, tidak bisa diulang).</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Fungsi:</b> papan pokok doa bersama. Semua pokok doa berada dalam satu daftar yang sama (tidak dipisah per Care Group), dari yang terbaru.</li><li><b>Aturan:</b> <b>Tambah</b>: pokok doa wajib diisi; nama opsional (kosong menjadi &ldquo;Anonim&rdquo;); kategori Kesehatan, Keluarga, Pekerjaan, Syukur, Lainnya (bawaan Kesehatan). <b>Doakan</b>: menambah hitungan 1 kali lalu menjadi &ldquo;Sudah didoakan&rdquo; dan tidak bisa diulang. Belum ada edit, hapus, atau moderasi.</li><li><b>Siapa:</b> hanya Super Admin dan Coach yang memiliki jalan masuk (keputusan terbuka e). Catatan prototipe: tanda &ldquo;sudah didoakan&rdquo; disimpan per perangkat, belum per akun (Temuan 9).</li></ul></div>
+  <p class="rolenote"><b>Perbedaan peran.</b> Layar ini hanya punya jalan masuk dari Home Super Admin dan Coach (lihat Keputusan Terbuka e).</p>
+</article></section><section class="sec " id="coach"><div class="sec-head"><span class="num">6</span><div><h2>Peran Coach (Pdt. Yohanes Setiawan)</h2><p class="lead">Membina Care Group binaan: melihat anggota, membuat jadwal pembinaan, dan statistik gabungan.</p></div></div><h3 class="grp">6.1 Home &amp; Temu Firman</h3>
+<article class="screen" id="c-home">
+  <header><h3>Home (Coach)</h3><span class="route">/</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/coach-01-home.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Seluruh halaman &middot; ditampilkan utuh dalam 2 bagian berurutan (kiri ke kanan)</p><figure class="phone"><div class="frame"><img src="screens/coach-02-home-p1.png" alt="Seluruh halaman (bagian 1 dari 2)"></div><figcaption>Bagian 1 dari 2</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/coach-02-home-p2.png" alt="Seluruh halaman (bagian 2 dari 2)"></div><figcaption>Bagian 2 dari 2</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Hero tanpa streak, kartu Temu Firman, grid 7 ikon (<b>Panel Pembinaan</b>, Care Group, Temu Firman, Jadwal, Doa, Profil, Pengaturan).</li><li>Kartu &ldquo;Kamu membina n Care Group&rdquo; (atau &ldquo;Belum ada Care Group yang ditugaskan&rdquo;) dan Pengumuman.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Ikon Panel Pembinaan &rarr; tab Admin; Jadwal &rarr; layar Jadwal; Doa &rarr; layar Pokok Doa.</li><li>Notifikasi: hingga dua agenda Coaching mendatang (&rarr; Jadwal), jumlah CG binaan (&rarr; Panel Pembinaan), pengumuman.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Siapa:</b> akun Coach; tidak tertaut ke CG mana pun sebagai anggota, sehingga tanpa streak dan kartu keanggotaan.</li><li><b>Kartu CG binaan:</b> menghitung CG yang ditugaskan Super Admin kepada Coach ini (satu CG punya satu Coach); bila 0 tampil &ldquo;Belum ada Care Group yang ditugaskan&rdquo;.</li><li><b>Notifikasi Coach:</b> (1) hingga dua agenda kategori Coaching terdekat yang tanggalnya hari ini atau sesudahnya &rarr; Jadwal; (2) jumlah CG binaan &rarr; Panel Pembinaan; (3) pengumuman terbaru. Temu Firman tetap memberi notifikasi bila belum selesai.</li></ul></div>
+  <p class="rolenote"><b>Perbedaan peran.</b> Tab bar sama dengan Leader dan Super Admin (tab Admin).</p>
+</article>
+<article class="screen short" id="c-tf">
+  <header><h3>Temu Firman: penanda selesai aktif</h3><span class="route">/temu-firman (contoh akun Coach)</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/coach-30-temu-firman.png" alt="Renungan hari ini (belum selesai)"></div><figcaption>Renungan hari ini (belum selesai)</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/coach-31-temu-firman-terbuka-tandai.png" alt="Tombol penanda aktif setelah teks selesai terlihat"></div><figcaption>Tombol penanda aktif setelah teks selesai terlihat</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Memperlihatkan keadaan akun yang belum menyelesaikan renungan hari ini: tombol <b>Tandai Selesai Saat Teduh</b> berwarna biru dan aktif setelah akhir teks terbaca.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Aturan penanda dijelaskan pada bagian 3.6. Tangkapan ini hanya diambil, tombolnya tidak ditekan.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Aturan:</b> tombol penanda aktif hanya setelah bagian akhir teks renungan terlihat; sekali ditekan tercatat satu hari baca untuk akun itu dan tidak dapat dibatalkan (aturan lengkap pada 3.6).</li><li><b>Berlaku untuk semua peran;</b> tangkapan ini memakai akun Coach agar keadaan aktif terlihat dan tombolnya tidak ditekan saat pengambilan gambar.</li></ul></div>
+  </article><h3 class="grp">6.2 Panel Pembinaan (3 tab)</h3><p class="note">Panel Pembinaan: tiga chip tab (<i>CG Binaan, Jadwal Pembinaan, Statistik</i>).</p>
+<article class="screen short" id="c-adm-cg">
+  <header><h3>Panel Pembinaan &rarr; CG Binaan</h3><span class="route">/admin?tab=cg</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/coach-20-admin-cg.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Kartu tiap CG binaan: kode &middot; nama, Leader, jumlah anggota, lencana kategori.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Ketuk <i>Lihat semua anggota &amp; peran</i> membuka daftar anggota dengan lencana peran. Kosong: &ldquo;Belum ada CG yang dibina&rdquo;.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Cakupan:</b> hanya CG yang ditugaskan kepada Coach ini oleh Super Admin (tab Komsel). Kartu: kode &middot; nama, Leader, jumlah anggota, kategori. Bila tidak ada: &ldquo;Belum ada CG yang dibina&rdquo;.</li><li><b>Hak akses:</b> hanya baca. Coach dapat melihat semua anggota dan perannya, tetapi tidak dapat mengubah anggota, kehadiran, atau peran; kenaikan peran tetap oleh Ketua Komsel dan Super Admin.</li></ul></div>
+  </article>
+<article class="screen" id="c-adm-jadwal">
+  <header><h3>Panel Pembinaan &rarr; Jadwal Pembinaan</h3><span class="route">/admin?tab=jadwal</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/coach-21-admin-jadwal.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Seluruh tab &middot; ditampilkan utuh dalam 2 bagian berurutan (kiri ke kanan)</p><figure class="phone"><div class="frame"><img src="screens/coach-21-admin-jadwal-p1.png" alt="Seluruh tab (bagian 1 dari 2)"></div><figcaption>Bagian 1 dari 2</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/coach-21-admin-jadwal-p2.png" alt="Seluruh tab (bagian 2 dari 2)"></div><figcaption>Bagian 2 dari 2</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Form <b>Buat Jadwal Pembinaan</b> (judul, tanggal, jam, lokasi, untuk siapa, catatan) dan daftar jadwal coaching.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li><b>Tambah</b>: judul dan tanggal wajib; tersimpan sebagai agenda kategori Coaching (tampil di Jadwal) dengan catatan &ldquo;Untuk: &hellip;&rdquo; bila diisi.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Fungsi:</b> membuat jadwal pembinaan. Judul dan tanggal wajib; jam, lokasi, &ldquo;Untuk siapa&rdquo;, dan catatan opsional.</li><li><b>Aturan:</b> disimpan sebagai agenda kategori <i>Coaching</i> (catatan &ldquo;Untuk: &hellip;&rdquo; bila diisi), langsung tampil di Jadwal semua peran yang membuka Jadwal dan di notifikasi Coach. Daftar memuat seluruh agenda Coaching, termasuk First/Second Coaching milik member (PRD &sect;9). Belum ada edit atau hapus.</li></ul></div>
+  </article>
+<article class="screen" id="c-adm-statistik">
+  <header><h3>Panel Pembinaan &rarr; Statistik</h3><span class="route">/admin?tab=statistik</span></header>
+  <div class="shots"><figure class="phone"><div class="frame"><img src="screens/coach-22-admin-statistik.png" alt="Layar pertama"></div><figcaption>Layar pertama</figcaption></figure></div>
+  <div class="shots full"><p class="fullhead">Seluruh tab &middot; ditampilkan utuh dalam 2 bagian berurutan (kiri ke kanan)</p><figure class="phone"><div class="frame"><img src="screens/coach-22-admin-statistik-p1.png" alt="Seluruh tab (bagian 1 dari 2)"></div><figcaption>Bagian 1 dari 2</figcaption></figure><figure class="phone"><div class="frame"><img src="screens/coach-22-admin-statistik-p2.png" alt="Seluruh tab (bagian 2 dari 2)"></div><figcaption>Bagian 2 dari 2</figcaption></figure></div>
+  <div class="cols">
+    <div><h4>Tujuan &amp; isi layar</h4><ul><li>Ringkasan semua CG binaan (jumlah CG, total anggota, kehadiran tiap CG) dan tiga kartu cakupan gabungan Bertumbuh, Beranting, Berakar.</li></ul></div>
+    <div><h4>Interaksi</h4><ul><li>Hanya baca. CG yang belum punya data pertemuan lampau menampilkan &ldquo;Belum ada data&rdquo;.</li></ul></div>
+  </div>
+  <div class="func"><h4>Fungsi &amp; aturan bisnis</h4><ul><li><b>Cakupan:</b> gabungan semua CG binaan. Ringkasan: jumlah CG, total anggota, dan kehadiran tiap CG (total hadir &divide; (pertemuan lampau &times; anggota); &ldquo;Belum ada data&rdquo; bila belum ada pertemuan lampau).</li><li><b>Kartu cakupan tingkat</b> memakai aturan Faithful Journey yang sama seperti Statistik Ketua Komsel (4.2): x anggota yang &ldquo;sudah mencapai minimal satu tingkat&rdquo; dari y anggota yang dihitung, dengan lencana jumlah per tingkat tertinggi. Anggota semua CG binaan digabung menjadi satu angka (belum dipecah per CG; PRD &sect;9); Berakar hanya menghitung anggota yang punya akun login.</li><li><b>Hak akses:</b> hanya baca.</li></ul></div>
+  </article></section><section class="sec " id="keputusan"><div class="sec-head"><span class="num">7</span><div><h2>Keputusan terbuka &amp; temuan</h2><p class="lead">Butir yang memerlukan keputusan klien sebelum pengembangan, dan temuan kualitas dari peninjauan tangkapan layar.</p></div></div>
+<div class="decide">
+ <div class="d"><span class="k">a</span><div><h4>Navigasi 5 tab dibanding hingga 8 menu pada lo-fi</h4>
+  <p>Lo-fi memuat sampai 8 menu. Hi-fi mengikuti batas 5 tab pada aplikasi mobile: Jadwal, Doa, dan (bagi non-Anggota) Presensi dipindahkan menjadi ikon di Home, dan Pengaturan/Tentang dibuka dari Home atau Profil.</p>
+  <p class="ask">Mohon konfirmasi: apakah penempatan ini dapat diterima, atau ada menu yang harus naik menjadi tab?</p></div></div>
+ <div class="d"><span class="k">b</span><div><h4>Streak memakai ikon akar tetapi menghitung kehadiran Care Group</h4>
+  <p>Ikon akar (logo) dipakai pada tombol streak oranye, sedangkan angkanya adalah jumlah pertemuan Care Group berturut-turut yang dihadiri. Padahal &ldquo;akar&rdquo; juga identik dengan perjalanan <i>Berakar</i> (baca Alkitab harian).</p>
+  <p class="ask">Mohon konfirmasi: tetap memakai ikon akar untuk kehadiran CG, atau streak mengikuti Temu Firman (Berakar), atau ikon berbeda?</p></div></div>
+ <div class="d"><span class="k">c</span><div><h4>Foto dan ilustrasi masih placeholder</h4>
+  <p>Galeri pengumuman, ilustrasi renungan, dan foto Kegiatan CG Terbaru berupa kotak abu dengan keterangan. Ilustrasi Faithful Journey sudah berupa gambar sementara.</p>
+  <p class="ask">Mohon konfirmasi: siapa menyediakan foto/ilustrasi final, rasio gambar yang diinginkan, dan tenggat penyerahannya.</p></div></div>
+ <div class="d"><span class="k">d</span><div><h4>Data masih contoh (mock) dan tersimpan lokal</h4>
+  <p>Semua data berasal dari contoh dan disimpan di perangkat (localStorage); belum ada server, akun asli, notifikasi dorong, atau audio sungguhan. Tombol &ldquo;Mode demo&rdquo; di Login hanya untuk presentasi.</p>
+  <p class="ask">Mohon konfirmasi: desain disetujui sebagai acuan; integrasi server, otentikasi nyata, dan pengiriman WhatsApp diputuskan pada tahap berikutnya.</p></div></div>
+ <div class="d"><span class="k">e</span><div><h4>Jalan masuk ke Jadwal dan Doa belum merata (temuan)</h4>
+  <p>Pokok Doa hanya bisa dibuka dari Home Super Admin dan Coach; Anggota dan Ketua Komsel tidak memiliki ikon atau tab menuju Doa. Jadwal hanya dibuka dari Home Ketua Komsel, Super Admin, dan Coach; Anggota tidak memiliki jalan masuk ke Jadwal.</p>
+  <p class="ask">Mohon putuskan: apakah Doa dan Jadwal juga perlu tersedia bagi Anggota (usulan: ikon di Home menggantikan satu ikon yang jarang dipakai, atau kartu di Home).</p></div></div>
+</div>
+
+<div class="card findings">
+ <h3>Temuan kualitas dari tangkapan layar (akan diperbaiki, tidak mengubah keputusan desain)</h3>
+ <table class="plain">
+  <tr><th>#</th><th>Temuan</th><th>Berkas / lokasi</th></tr>
+  <tr><td>1</td><td>Sapaan Super Admin dan Coach tertulis &ldquo;Selamat pagi, <b>Pdt.</b>&rdquo; karena memakai kata pertama nama. Perlu memakai nama depan sebenarnya atau gelar + nama.</td><td>superadmin-01-home.png, coach-01-home.png</td></tr>
+  <tr><td>2</td><td>Kartu versi di Profil masih tertulis &ldquo;v0.3 (prototype)&rdquo;, belum selaras dengan versi dokumen hi-fi v3.2.</td><td>member-30-profil-full.png</td></tr>
+  <tr><td>3</td><td>Istilah tidak seragam: Login memakai &ldquo;Kata Sandi&rdquo;, Pengaturan memakai &ldquo;Kode Sandi&rdquo;.</td><td>auth-01-login.png, member-41-pengaturan-validasi-sandi.png</td></tr>
+  <tr><td>4</td><td>Beberapa target sentuh di bawah 44 pt: tombol header Home 40 px (lonceng, keluar, streak), tombol tutup sheet 32 px, tombol mata dan roda gigi di Profil 36 px, tautan &ldquo;Buka&rdquo; dan judul Q&amp;A (tinggi 16&ndash;20 px), tombol kecil di panel admin (Tolak, Tandai sudah ditinjau, Edit setinggi 30 px).</td><td>member-01-home.png, member-30-profil.png, superadmin-23-admin-user.png, leader-24-admin-pengajuan.png</td></tr>
+  <tr><td>5</td><td>Tombol <b>Keluar</b> di Profil langsung keluar tanpa konfirmasi, sedangkan tombol keluar di Home memakai sheet konfirmasi.</td><td>member-30-profil.png, member-05-home-keluar.png</td></tr>
+  <tr><td>6</td><td>Tab Super Admin bernama &ldquo;Renungan&rdquo; sebenarnya menambah <i>materi mingguan Program CG</i>, sedangkan renungan harian Temu Firman belum punya layar pengelola.</td><td>superadmin-20-admin-renungan.png</td></tr>
+  <tr><td>7</td><td>Tombol <b>Bagikan</b> di Temu Firman menyalin tautan tanpa pesan konfirmasi; chip audio hanya mengganti teks (belum memutar suara).</td><td>member-21-temu-firman-akhir.png</td></tr>
+  <tr><td>8</td><td>Teks sumber perjalanan <b>Bertumbuh</b> di sheet Faithful Journey menyebut &ldquo;kehadiran Care Group (dan Temu Firman)&rdquo;, tetapi perhitungan hanya memakai kehadiran Care Group.</td><td>member-06-journey-growing.png</td></tr>
+  <tr><td>9</td><td>Tanda &ldquo;Sudah didoakan&rdquo; di Pokok Doa tersimpan per perangkat, bukan per akun; subjudul &ldquo;sebagai satu Care Group&rdquo; padahal daftar dipakai bersama oleh semua pengguna yang mengakses Doa.</td><td>superadmin-40-doa.png</td></tr>
+  <tr><td>10</td><td>Hitungan <b>Beranting</b> memakai tanggal berbeda, bukan jumlah orang: mengajak dua orang pada hari yang sama dihitung 1, padahal satuan yang tampil &ldquo;orang&rdquo;.</td><td>member-06-journey-branching.png</td></tr>
+ </table>
+</div>
+</section><section class="sec last" id="signoff"><div class="sec-head"><span class="num">8</span><div><h2>Lembar persetujuan</h2><p class="lead">Silakan lengkapi keputusan, nama, tanggal, dan tanda tangan.</p></div></div>
+<div class="card">
+ <p>Dengan menandatangani lembar ini, pihak-pihak di bawah menyatakan telah meninjau seluruh layar dan perilaku interaksi pada dokumen ini (hi-fi v3.2, 6 Desember 2026) dan memberikan keputusan atas desain tersebut serta atas butir pada bagian <a href="#keputusan">Keputusan terbuka</a>. Perubahan di luar catatan di bawah akan diperlakukan sebagai permintaan perubahan baru.</p>
+ <table class="sign">
+  <thead><tr><th>Peran</th><th>Nama</th><th>Keputusan</th><th>Tanggal</th><th>Tanda tangan</th></tr></thead>
+  <tbody>
+   <tr><td><b>Tim SDA GKI Gejayan</b><br><span>Klien / pemilik produk</span></td><td class="fill"></td><td class="dec"><span>&#9744; Disetujui</span><span>&#9744; Disetujui dengan catatan</span><span>&#9744; Revisi</span></td><td class="fill"></td><td class="fill sig"></td></tr>
+   <tr><td><b>Developer</b></td><td class="fill"></td><td class="dec"><span>&#9744; Disetujui</span><span>&#9744; Disetujui dengan catatan</span><span>&#9744; Revisi</span></td><td class="fill"></td><td class="fill sig"></td></tr>
+  </tbody>
+ </table>
+ <h4>Keputusan atas butir terbuka</h4>
+ <table class="plain compact dec-table">
+  <tr><th>Butir</th><th>Keputusan klien</th></tr>
+  <tr><td>a. Navigasi 5 tab</td><td class="fill"></td></tr>
+  <tr><td>b. Ikon dan makna streak</td><td class="fill"></td></tr>
+  <tr><td>c. Foto dan ilustrasi final</td><td class="fill"></td></tr>
+  <tr><td>d. Data contoh / tahap integrasi</td><td class="fill"></td></tr>
+  <tr><td>e. Jalan masuk Jadwal dan Doa untuk Anggota</td><td class="fill"></td></tr>
+ </table>
+ <h4>Catatan &amp; revisi yang diminta</h4>
+ <div class="notes"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+</div>
+</section>
+</main>
+<footer>Shema &middot; GKI Gejayan &middot; Dokumen persetujuan desain hi-fi v3.2 &middot; 6 Desember 2026</footer>
+</body>
+</html>
