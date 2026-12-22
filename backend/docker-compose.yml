@@ -1,0 +1,23 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: shema-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: shema_caregroup
+      MYSQL_USER: shema
+      MYSQL_PASSWORD: shema
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-pshema"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - shema_mysql_data:/var/lib/mysql
+
+volumes:
+  shema_mysql_data:

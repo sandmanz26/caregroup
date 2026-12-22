@@ -9,7 +9,7 @@
 > Companion file: [changes.md](changes.md) logs *what shipped* per request.
 > This file describes *what the product currently is and is meant to be*.
 
-Last updated: 2026-10-20 (hi-fi React di `hifi/` — Decision Log #21)
+Last updated: 2026-12-23 (backend sync offline-first + upload multer — Decision Log #26)
 
 ---
 
@@ -854,6 +854,63 @@ asked, what was decided, why.
     §5.5. No conflict with Decision Log #6/#15 — they are the source of the
     guard rules. Copy term fixed to "Kata sandi" (the web hi-fi still says
     "kode sandi" in places; not changed here).
+
+25. **Backend API (`backend/`) dibuat — Node.js + Fastify 5 + Prisma 6 +
+    MySQL 8 + TypeScript + Zod** (2026-12-21). Ini melanjutkan §10 "Real
+    backend" yang sebelumnya out of scope untuk prototipe; frontend (`src/`,
+    `hifi/`, `mobile/`) **belum diintegrasikan** dan masih memakai mock
+    lokal. **Arsitektur:** per modul vertical slice dengan lapisan terpisah —
+    `routes` (URL + auth/RBAC) → `controller` (validasi Zod + mapping HTTP) →
+    `service` (usecase, transaksi, otorisasi resource) → `repository` (query
+    Prisma) → MySQL; aturan murni di `src/domain/`, keamanan/error/token di
+    `src/lib/` & `src/plugins/`, schema di `prisma/schema.prisma` (24 model),
+    seed data demo di `prisma/seed.ts`. **Keputusan/aturan yang ditegakkan di
+    server:** (a) password Argon2id; access token JWT 15 mnt + refresh token
+    opaque 30 hari yang dirotasi dan disimpan hash-nya (reuse → semua sesi
+    dicabut); (b) throttle login per akun 5× → 60 dtk di DB + rate limit per
+    IP; (c) RBAC di route **dan** scoping resource di service (Anggota: data
+    sendiri + CG-nya; Ketua Komsel: CG-nya; Coach: CG binaan; Super Admin:
+    sesuai kebutuhan; directory CG terbuka untuk semua user login); (d)
+    prinsip privasi mobile ikut berlaku: pokok doa anonim default tidak
+    menyimpan penulis, "Doakan" idempoten per akun, kontak anggota (HP/
+    alamat/kampus) tidak dikirim ke sesama Anggota; (e) **dua gap frontend
+    diperbaiki di server:** stage `Member Care Group` naik otomatis setelah
+    ≥ 4 kehadiran pertemuan lampau (T5), dan edit pertemuan ikut memperbarui
+    event Jadwal tertaut (`meetingId` / T6); (f) pindah CG (langsung/
+    permintaan) menurunkan akun `admin` tertaut menjadi `jemaat` dan
+    mengosongkan slot Leader bila Leader dipindah — lebih ketat dari perilaku
+    mock lama; (g) **tanggal bisnis** memakai `APP_TODAY` (default contoh
+    `2026-08-13` agar cocok dengan seed) atau tanggal real `Asia/Jakarta`; (h)
+    audit log mutasi terautentikasi tanpa body/PII; (i) `GET /api/v1/meta`
+    menyatukan katalog referensi statis. **Sengaja belum dibuat:** endpoint
+    `/sync/push` & `/sync/pull` (kontrak `mobile/src/platform/sync.ts`),
+    upload foto, OTP/WA, dan integrasi frontend. Rincian: `backend/README.md`;
+    riwayat: `changes.md` 2026-12-21.
+
+26. **Backend: sync offline-first, upload multer, dan penyesuaian akses mobile**
+    (2026-12-23). Melanjutkan Decision #25; frontend tetap **belum
+    diintegrasikan** (mobile masih `LocalOnlySyncService`). **(a) Sync
+    offline-first** — `POST /api/v1/sync/push` (entry berurutan, idempoten
+    per `(userId, entry.id)` via `SyncOperation`, maks. 100 entry/request)
+    dan `GET /api/v1/sync/pull?since=` yang mengembalikan `changes` berupa
+    `{ type: 'snapshot', data }` scoped per peran; cursor = revisi global
+    `SyncRevision` yang naik setiap mutasi authenticated sukses. Kontrak
+    `mobile/src/platform/sync.ts` terpenuhi di sisi server, tetapi
+    `createSyncService()` mobile belum diganti. Action yang membuat kata
+    sandi sementara/pendaftaran publik (`registerUser`, `createUser`,
+    `approvePendingRegistration`, `promoteMember`) wajib online
+    (`SYNC_ACTION_ONLINE_ONLY`). **(b) Upload foto memakai multer** —
+    `POST /api/v1/uploads` (field `file`, gambar, default maks. 5 MB,
+    `UPLOAD_DIR` lokal) + `GET /api/v1/uploads/:filename` (auth); URL
+    gambar dapat disimpan di `ActivityPhoto.url`, `Renungan.imageUrl`,
+    `announcements.images[].url` (migrasi `20261223000000_sync_uploads`).
+    **(c) Akses mobile** — `GET /events` read-only untuk semua role login
+    (milestone Shema Growth), `GET /transfer-requests/me` untuk anggota,
+    dan `phone` Leader tetap dikirim ke `jemaat` pada detail CG (kontak
+    anggota lain tetap disembunyikan). Belum termasuk tetap: integrasi
+    frontend, notifikasi push/WA, OTP, foto profil khusus, manajemen akun
+    lanjutan. Rincian: `backend/README.md`; riwayat: `changes.md`
+    2026-12-23.
 
 ## 8. Pages That Must Handle "No Care Group" Gracefully
 

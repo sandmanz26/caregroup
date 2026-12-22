@@ -12,6 +12,51 @@
 
 ---
 
+## 2026-12-23 — Backend API: sync offline-first, upload multer, dan penyesuaian akses mobile
+
+- **Offline-first sync (`backend/src/modules/sync/`)** — `POST /api/v1/sync/push` dan `GET /api/v1/sync/pull?since=` sesuai kontrak `mobile/src/platform/sync.ts`. Push memproses entry berurutan, idempoten per `(userId, entry.id)` lewat tabel `SyncOperation` (status `applied`/`rejected`, error aman tanpa PII), mengembalikan `acks` + `cursor`; maksimal 100 entry/request. Action mobile yang didukung dipetakan ke service yang sudah ada dengan RBAC server (termasuk `toggleAttendance`, `toggleApplicationReviewed`, `setPengurusJobdesk`, `addMateri`, dll). Aksi yang menerbitkan kata sandi sementara/pendaftaran publik (`createUser`, `approvePendingRegistration`, `promoteMember`, `registerUser`) ditolak `SYNC_ACTION_ONLINE_ONLY` (harus online). Pull mengembalikan snapshot data scoped per peran (`{ type: 'snapshot', data }`) bila cursor berbeda; tabel `SyncRevision` global dinaikkan setiap mutasi authenticated sukses (hook `onSend` di `plugins/audit.ts`, sync push bump sendiri).
+- **Upload file via multer (`backend/src/modules/uploads/`)** — `POST /api/v1/uploads` (`multipart/form-data` field `file`, gambar JPG/PNG/WEBP/GIF/HEIC, default maks. 5 MB via `UPLOAD_MAX_FILE_SIZE_MB`) → `{ filename, url, mimeType, size }`; `GET /api/v1/uploads/:filename` (auth) menyajikan file. Disimpan di disk lokal `UPLOAD_DIR` (default `uploads/`, gitignored). Integrasi Fastify 5 ↔ multer lewat content-type parser `multipart/form-data` + `request.raw`/`reply.raw`; error multer dipetakan ke envelope error konsisten (`FILE_TOO_LARGE`, `INVALID_FILE_TYPE`, `FILE_REQUIRED`).
+- **URL gambar di data** — `ActivityPhoto.url`, `Renungan.imageUrl`, dan `announcements.images[].url` (JSON) opsional; schema Prisma + migrasi `20261223000000_sync_uploads`. `POST /care-groups/:id/activity-photos` menerima `url`; `POST/PATCH /renungan` menerima `imageUrl`; pengumuman menerima `images[].url`.
+- **Penyesuaian akses mobile** — `GET /events` kini boleh dibaca semua role login (read-only) untuk jadwal milestone Shema Growth (create/update/delete tetap staff); `GET /care-groups/:id` untuk `jemaat` tetap menyembunyikan kontak anggota lain tetapi mengirim `phone` Leader CG-nya untuk Contact Us; endpoint baru `GET /transfer-requests/me` untuk riwayat permintaan pindah CG milik anggota sendiri.
+- **Verifikasi**: `npm run typecheck`, `npm test` (25 test), `npm run build` lulus; integrasi Fastify+multipart diuji manual dengan `app.inject`. Smoke test diperbarui (assertion event member, kontak Leader, `/transfer-requests/me`, push/pull idempoten) tetapi belum dijalankan karena butuh MySQL ter-seed. Detail: `backend/README.md`; keputusan: `prd.md` Decision Log #26.
+
+---
+
+## 2026-12-21 — Backend API (`backend/`): Fastify + Prisma + MySQL + TypeScript + Zod
+
+- **Folder baru `backend/`** — REST API lengkap untuk domain Shema (terpisah dari `src/`, `hifi/`, `mobile/`).
+  Stack: Node.js + **Fastify 5**, **Prisma 6** (MySQL), **TypeScript** strict, **Zod 4**, Argon2id, `jose` (JWT),
+  `@fastify/helmet`, `@fastify/cors`, `@fastify/rate-limit`.
+- **Arsitektur berlapis per modul** (`src/modules/<modul>/`): `*.routes.ts` (router) → `*.controller.ts`
+  (validasi Zod + HTTP) → `*.service.ts` (usecase/business logic + transaksi) → `*.repository.ts` (query Prisma)
+  → Prisma/MySQL; ditambah `src/domain/` (aturan murni: tanggal, tier, attendance, promosi, journey, rekap,
+  validasi), `src/lib/` (error, password, token, clock, presenter), `src/plugins/` (auth/RBAC, error handler,
+  audit), `prisma/schema.prisma` + migrasi awal + `prisma/seed.ts` (port data demo frontend), `tests/`
+  (Vitest 25 test) dan `scripts/smoke.ts` (uji integrasi 83 request terhadap MySQL sungguhan — lulus).
+- **Model Prisma (24 model):** User, RefreshToken, PendingRegistration, CareGroup, Member, Meeting, Attendance,
+  ActivityPhoto, Event (tertaut `meetingId` ke pertemuan), Materi, Announcement, Prayer, PrayerPrayed, Renungan,
+  RenunganLike, RenunganComment, BibleReadingCheckin, GrowthDate, OtherTraining, Invitation, ServiceApplication,
+  PelayananCheckin, TransferRequest, AuditLog.
+- **Modul API** (`/api/v1`): auth (register/login/refresh rotasi + reuse detection/logout/me/change-password),
+  users (profil + manajemen akun & approve/reject pendaftar untuk Super Admin), care-groups (directory, detail
+  scoped per peran, CRUD CG, anggota, promosi, pertemuan, kehadiran, deskripsi, jobdesk, foto, statistik),
+  transfers, events, renungan (like/komentar/check-in + CRUD Super Admin), materi, announcements, prayers
+  (anonim default, "Doakan" idempoten), pelayanan (presensi + rekap), service-applications, me (journey, growth,
+  pelatihan, invitations), meta, health. Envelope sukses `{ data, meta? }`, error `{ error: { code, message, details? } }`.
+- **Keamanan server:** Argon2id, access token JWT 15 mnt + refresh token opaque 30 hari (hash SHA-256 di DB,
+  rotasi + deteksi reuse), throttle login per akun tersimpan di DB (5× → 60 dtk) + rate limit per IP, RBAC di
+  route **dan** otorisasi resource di service, normalisasi nomor WA kanonik, validasi zod ketat, audit log
+  mutasi (tanpa body/PII), error 500 generik. Seed demo memakai `demo123`.
+- **Perbaikan aturan bisnis di server** (yang di frontend masih gap): edit pertemuan ikut memperbarui event
+  Jadwal tertaut (T6); stage `Member Care Group` naik otomatis setelah 4 kehadiran pertemuan lampau (T5);
+  pindah CG menurunkan akun `admin` tertaut menjadi `jemaat`; kode KKNN dibuat untuk CG baru; validasi tanggal
+  lahir; password policy baru 8–128 huruf+angka; rekap dan statistik dihitung server.
+- **Belum termasuk:** integrasi frontend ke API, endpoint `/sync/push` & `/sync/pull`, upload foto asli,
+  OTP/WA. Detail arsitektur, env, daftar endpoint, dan cara menjalankan: `backend/README.md`. Diputuskan di
+  `prd.md` Decision Log #25.
+
+---
+
 ## 2026-12-15 — Serah terima (HANDOVER.md) + dokumen design sign-off
 
 - **`HANDOVER.md` baru di root**: peta repo, proses kerja wajib, status tiap bagian (lo-fi, hi-fi,

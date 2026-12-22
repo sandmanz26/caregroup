@@ -1,0 +1,525 @@
+// Shema Care Group — database schema (MySQL 8+).
+// Calendar dates (meetings, events, prayers, etc.) use @db.Date and are treated as plain
+// YYYY-MM-DD days in the API; timestamps use DATETIME(3).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// Enums (only identifiers that are valid enum names; catalogs with spaces are
+// validated by Zod at the API boundary and stored as VARCHAR).
+// ───────────────────────────────────────────────────────────────────────────
+
+enum Role {
+  jemaat
+  admin
+  coach
+  super_admin
+}
+
+enum JourneyStage {
+  newcomer
+  first
+  second
+  active
+  leader
+  coach
+}
+
+enum TransferStatus {
+  menunggu
+  dipindahkan
+  ditolak
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// Accounts & auth
+// ───────────────────────────────────────────────────────────────────────────
+
+model User {
+  id              String       @id @default(cuid())
+  username        String?      @unique @db.VarChar(64)
+  name            String       @db.VarChar(120)
+  initials        String       @db.VarChar(8)
+  phone           String       @unique @db.VarChar(32)
+  passwordHash    String       @db.VarChar(255)
+  role            Role         @default(jemaat)
+  journeyStageId  JourneyStage @default(newcomer)
+  isActive        Boolean      @default(true)
+
+  // Login throttling (server-side, per akun).
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
+
+  // Care Group membership. `careGroupId` mirrors the linked Member's group and is
+  // also present for non-member accounts? No: coach/super_admin keep it null.
+  careGroupId String?
+  careGroup   CareGroup? @relation("UserCareGroup", fields: [careGroupId], references: [id], onDelete: SetNull)
+
+  memberId String? @unique
+  member   Member? @relation(fields: [memberId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  refreshTokens          RefreshToken[]
+  coachedGroups          CareGroup[]          @relation("CareGroupCoach")
+  createdEvents          Event[]              @relation("EventCreator")
+  authoredPrayers        Prayer[]             @relation("PrayerAuthor")
+  prayerActions          PrayerPrayed[]
+  renunganLikes          RenunganLike[]
+  renunganComments       RenunganComment[]
+  readingCheckins        BibleReadingCheckin[]
+  growthDates            GrowthDate[]
+  otherTrainings         OtherTraining[]
+  serviceApplications    ServiceApplication[]
+  pelayananCheckins      PelayananCheckin[]
+  transferRequests       TransferRequest[]    @relation("TransferRequester")
+  auditLogs              AuditLog[]
+  syncOperations         SyncOperation[]
+
+  @@index([careGroupId])
+  @@index([role])
+}
+
+model RefreshToken {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash       String    @unique @db.VarChar(64)
+  expiresAt       DateTime
+  revokedAt       DateTime?
+  replacedByHash  String?   @db.VarChar(64)
+  ipAddress       String?   @db.VarChar(64)
+  userAgent       String?   @db.VarChar(255)
+  createdAt       DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PendingRegistration {
+  id        String   @id @default(cuid())
+  name      String   @db.VarChar(120)
+  phone     String   @unique @db.VarChar(32)
+  date      DateTime @db.Date
+  createdAt DateTime @default(now())
+
+  @@index([date])
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// Care Groups, members, meetings, attendance
+// ───────────────────────────────────────────────────────────────────────────
+
+model CareGroup {
+  id             String  @id @default(cuid())
+  code           String  @unique @db.VarChar(8)
+  name           String  @db.VarChar(160)
+  quote          String? @db.Text
+  description    String? @db.Text
+  category       String  @db.VarChar(64)
+
+  leaderMemberId String?  @unique
+  leader         Member?  @relation("CareGroupLeader", fields: [leaderMemberId], references: [id], onDelete: SetNull)
+
+  coachId String?
+  coach   User?   @relation("CareGroupCoach", fields: [coachId], references: [id], onDelete: SetNull)
+
+  meetingDay      String @db.VarChar(20)
+  meetingTime     String @db.VarChar(10)
+  meetingLocation String @db.VarChar(255)
+  frequency       String @db.VarChar(64)
+
+  // Ordered list of strings edited by the Leader (Jobdesk Pengurus CG).
+  pengurusJobdesk Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members              Member[]             @relation("CareGroupMembers")
+  users                User[]               @relation("UserCareGroup")
+  meetings             Meeting[]
+  activityPhotos       ActivityPhoto[]
+  prayers              Prayer[]
+  invitations          Invitation[]
+  serviceApplications  ServiceApplication[]
+  pelayananCheckins    PelayananCheckin[]
+  transferRequestsFrom TransferRequest[]    @relation("TransferFrom")
+  transferRequestsTo   TransferRequest[]    @relation("TransferTo")
+
+  @@index([category])
+  @@index([coachId])
+}
+
+model Member {
+  id           String    @id @default(cuid())
+  careGroupId  String
+  careGroup    CareGroup @relation("CareGroupMembers", fields: [careGroupId], references: [id], onDelete: Cascade)
+  name         String    @db.VarChar(120)
+  initials     String    @db.VarChar(8)
+  role         String    @db.VarChar(32)
+  phone        String?   @db.VarChar(32)
+  address      String?   @db.VarChar(255)
+  university   String?   @db.VarChar(160)
+  // Year-agnostic birthday "MM-DD".
+  birthDate    String?   @db.VarChar(5)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  ledCareGroup        CareGroup?           @relation("CareGroupLeader")
+  account             User?
+  attendances         Attendance[]
+  invitations         Invitation[]
+  serviceApplications ServiceApplication[]
+  pelayananCheckins   PelayananCheckin[]
+  transferRequests    TransferRequest[]
+
+  @@index([careGroupId])
+  @@index([phone])
+}
+
+model Meeting {
+  id          String    @id @default(cuid())
+  careGroupId String
+  careGroup   CareGroup @relation(fields: [careGroupId], references: [id], onDelete: Cascade)
+  date        DateTime  @db.Date
+  topic       String    @db.VarChar(160)
+  description String?   @db.Text
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  attendances Attendance[]
+  event       Event?
+
+  @@index([careGroupId, date])
+}
+
+model Attendance {
+  id        String   @id @default(cuid())
+  meetingId String
+  meeting   Meeting  @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  present   Boolean  @default(false)
+  note      String?  @db.VarChar(255)
+  updatedAt DateTime @updatedAt
+
+  @@unique([meetingId, memberId])
+  @@index([memberId])
+}
+
+model ActivityPhoto {
+  id          String    @id @default(cuid())
+  careGroupId String
+  careGroup   CareGroup @relation(fields: [careGroupId], references: [id], onDelete: Cascade)
+  caption     String    @db.VarChar(255)
+  url         String?   @db.VarChar(500)
+  date        DateTime  @db.Date
+  createdAt   DateTime  @default(now())
+
+  @@index([careGroupId])
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// Schedule & content
+// ───────────────────────────────────────────────────────────────────────────
+
+model Event {
+  id          String    @id @default(cuid())
+  date        DateTime  @db.Date
+  time        String    @db.VarChar(20)
+  title       String    @db.VarChar(160)
+  category    String    @db.VarChar(32)
+  location    String    @db.VarChar(255)
+  note        String?   @db.VarChar(255)
+  milestoneId String?   @db.VarChar(16)
+
+  // Events created together with a CG meeting stay linked so editing the meeting
+  // also updates the church-wide schedule.
+  meetingId String?  @unique
+  meeting   Meeting? @relation(fields: [meetingId], references: [id], onDelete: SetNull)
+
+  createdById String?
+  createdBy   User?   @relation("EventCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([date])
+  @@index([category])
+}
+
+model Materi {
+  id        String   @id @default(cuid())
+  week      String   @db.VarChar(64)
+  title     String   @db.VarChar(160)
+  verse     String   @db.VarChar(64)
+  summary   String   @db.Text
+  questions Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([createdAt])
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  date      DateTime @db.Date
+  title     String   @db.VarChar(160)
+  body      String   @db.Text
+  // [{ id, caption }]
+  images    Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([date])
+}
+
+model Prayer {
+  id          String    @id @default(cuid())
+  authorId    String?
+  author      User?     @relation("PrayerAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  name        String    @db.VarChar(120)
+  text        String    @db.Text
+  category    String    @db.VarChar(32)
+  prayedCount Int       @default(0)
+  date        DateTime  @db.Date
+  careGroupId String?
+  careGroup   CareGroup? @relation(fields: [careGroupId], references: [id], onDelete: SetNull)
+  isAnonymous Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  prayedBy PrayerPrayed[]
+
+  @@index([date])
+}
+
+model PrayerPrayed {
+  id        String   @id @default(cuid())
+  prayerId  String
+  prayer    Prayer   @relation(fields: [prayerId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([prayerId, userId])
+  @@index([userId])
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// Temu Firman (daily devotional) & reading progress
+// ───────────────────────────────────────────────────────────────────────────
+
+model Renungan {
+  id           String   @id @default(cuid())
+  date         DateTime @db.Date @unique
+  title        String   @db.VarChar(160)
+  verse        String   @db.VarChar(64)
+  verseText    String   @db.Text
+  imageCaption String?  @db.VarChar(255)
+  imageUrl     String?  @db.VarChar(500)
+  // string[] paragraphs
+  text         Json
+  audioLabel   String   @db.VarChar(64)
+  prayerGuide  String   @db.Text
+  likes        Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  comments RenunganComment[]
+  likedBy  RenunganLike[]
+
+  @@index([date])
+}
+
+model RenunganLike {
+  id         String   @id @default(cuid())
+  renunganId String
+  renungan   Renungan @relation(fields: [renunganId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([renunganId, userId])
+}
+
+model RenunganComment {
+  id         String   @id @default(cuid())
+  renunganId String
+  renungan   Renungan @relation(fields: [renunganId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  memberName String   @db.VarChar(120)
+  text       String   @db.Text
+  date       DateTime @db.Date
+  createdAt  DateTime @default(now())
+
+  // One comment per account per renungan (MySQL allows multiple NULL user_ids for seeded comments).
+  @@unique([renunganId, userId])
+  @@index([renunganId])
+}
+
+model BibleReadingCheckin {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  createdAt DateTime @default(now())
+
+  @@unique([userId, date])
+  @@index([date])
+}
+
+model GrowthDate {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  milestoneId String    @db.VarChar(16)
+  date        DateTime? @db.Date
+
+  @@unique([userId, milestoneId])
+}
+
+model OtherTraining {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String    @db.VarChar(160)
+  date      DateTime? @db.Date
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model Invitation {
+  id          String    @id @default(cuid())
+  memberId    String
+  member      Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  careGroupId String?
+  careGroup   CareGroup? @relation(fields: [careGroupId], references: [id], onDelete: SetNull)
+  invitedName String    @db.VarChar(120)
+  date        DateTime  @db.Date
+  createdAt   DateTime  @default(now())
+
+  @@index([memberId])
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// Pelayanan (service) & transfers
+// ───────────────────────────────────────────────────────────────────────────
+
+model ServiceApplication {
+  id           String    @id @default(cuid())
+  memberId     String?
+  member       Member?   @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  userId       String?
+  user         User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  memberName   String    @db.VarChar(120)
+  careGroupId  String?
+  careGroup    CareGroup? @relation(fields: [careGroupId], references: [id], onDelete: SetNull)
+  roleId       String    @db.VarChar(32)
+  roleName     String    @db.VarChar(64)
+  reason       String    @db.Text
+  availability String    @db.Text
+  date         DateTime  @db.Date
+  reviewed     Boolean   @default(false)
+  reviewedAt   DateTime?
+  reviewedById String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([careGroupId, date])
+  @@index([memberId])
+}
+
+model PelayananCheckin {
+  id          String    @id @default(cuid())
+  memberId    String?
+  member      Member?   @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  careGroupId String?
+  careGroup   CareGroup? @relation(fields: [careGroupId], references: [id], onDelete: SetNull)
+  roleName    String    @db.VarChar(64)
+  date        DateTime  @db.Date
+  note        String?   @db.VarChar(255)
+  createdAt   DateTime  @default(now())
+
+  @@index([careGroupId, date])
+  @@index([memberId])
+}
+
+model TransferRequest {
+  id            String         @id @default(cuid())
+  memberId      String
+  member        Member         @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  fromGroupId   String
+  fromGroup     CareGroup      @relation("TransferFrom", fields: [fromGroupId], references: [id], onDelete: Cascade)
+  toGroupId     String
+  toGroup       CareGroup      @relation("TransferTo", fields: [toGroupId], references: [id], onDelete: Cascade)
+  reason        String         @db.Text
+  requestedById String
+  requestedBy   User           @relation("TransferRequester", fields: [requestedById], references: [id], onDelete: Restrict)
+  date          DateTime       @db.Date
+  status        TransferStatus @default(menunggu)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([fromGroupId, status])
+  @@index([memberId, status])
+}
+
+
+// ───────────────────────────────────────────────────────────────────────────
+// Offline-first sync (idempotency ledger + global revision cursor)
+// ───────────────────────────────────────────────────────────────────────────
+
+model SyncOperation {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entryId      String   @db.VarChar(80)
+  action       String   @db.VarChar(80)
+  status       String   @db.VarChar(16)
+  errorCode    String?  @db.VarChar(64)
+  errorMessage String?  @db.Text
+  createdAt    DateTime @default(now())
+
+  @@unique([userId, entryId])
+  @@index([userId, createdAt])
+}
+
+model SyncRevision {
+  id        String   @id @db.VarChar(32)
+  revision  Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// Audit trail (no PII in metadata; who did what, when, from where)
+
+// ───────────────────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String   @db.VarChar(120)
+  method     String   @db.VarChar(10)
+  path       String   @db.VarChar(255)
+  statusCode Int
+  ip         String?  @db.VarChar(64)
+  userAgent  String?  @db.VarChar(255)
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}

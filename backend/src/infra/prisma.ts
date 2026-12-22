@@ -1,0 +1,15 @@
+import { Prisma, PrismaClient } from '@prisma/client'
+import { env } from '../env.js'
+
+const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient }
+
+export const prisma: PrismaClient =
+  globalForPrisma.prisma ??
+  new PrismaClient({
+    log: env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
+  })
+
+if (env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
+
+/** Either the root client or an interactive transaction client. Repositories accept this. */
+export type DbClient = PrismaClient | Prisma.TransactionClient

@@ -10,7 +10,7 @@
 
 - **Produk:** aplikasi Care Group (komsel) GKI Gejayan, merek **Shema**, untuk Tim Sumber Daya Aktifis (SDA).
   4 peran: **Anggota** (`jemaat`), **Ketua Komsel / Leader** (`admin`), **Coach** (`coach`), **Super Admin** (`super_admin`).
-- **Belum ada backend.** Semua versi memakai data contoh (mock) yang disimpan di perangkat/browser. Tanggal "hari ini" dikunci **2026-08-13** agar data konsisten.
+- **Backend API ada di `backend/`** (Node.js + Fastify 5 + Prisma 6 + MySQL + TypeScript + Zod, 21 Des 2026) — arsitektur routes → controllers → services → repositories, auth JWT + refresh token, RBAC server, audit log, seed data demo. **Frontend web & mobile belum diintegrasikan** ke API ini; keduanya masih memakai mock lokal (localStorage/SQLite). Detail: `backend/README.md`, Decision Log #25. Tanggal "hari ini" dikunci **2026-08-13** (frontend, dan contoh `APP_TODAY` backend) agar data konsisten.
 - **Yang live (Vercel, dari branch `main`):**
   - https://caregroup.vercel.app/ → **hi-fi React** (`hifi/`) — tampilan mobile-app di browser.
   - https://caregroup.vercel.app/lofi/ → **lo-fi** (`src/`) — prototipe awal yang sudah disetujui klien.
@@ -31,6 +31,12 @@ CareGroup/                     repo github.com/sandmanz26/caregroup (branch main
 ├── public/                    aset lo-fi (logo-shema.png, journey/*.svg)
 ├── hifi/                      HI-FI React (app Vite terpisah, package.json sendiri) → URL utama
 ├── mobile/                    APLIKASI MOBILE React Native / Expo SDK 58 (belum di-deploy)
+├── backend/                   API backend: Node.js + Fastify 5 + Prisma 6 (MySQL) + TS + Zod
+│   ├── src/{routes,modules,controllers,services,repositories,domain,lib,plugins}
+│   ├── prisma/                schema (24 model) + migrasi + seed.ts data demo
+│   ├── tests/                 unit test Vitest (25 test)
+│   ├── scripts/smoke.ts       uji integrasi 83 request (butuh DB ter-seed)
+│   └── README.md              arsitektur, env, daftar endpoint, cara menjalankan
 ├── full_design/               mock statis hi-fi v1/v2 (arsip, jangan diubah)
 ├── full_design_v3/            mock statis hi-fi v3.x (HTML, dihasilkan oleh tools/hifi-v3)
 ├── tools/
