@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react-native';
+import { useCreateCareGroupMutation } from '@/application/care-group/mutations';
+import { useMetaQuery } from '@/application/meta/queries';
 import { Button, Notice, SelectField, TextField, type Option } from '@/ui';
-import { careGroupCategories } from '@/domain/data/seed';
 import type { CareGroupCategory } from '@/domain/types';
-import { useApp } from '@/store';
 import { FormCard } from '../components/FormCard';
 import { TimeField } from '../components/TimeField';
 import { useFormState } from '../hooks/useFormState';
@@ -13,13 +13,18 @@ import { hasErrors, required, validateTime } from '../lib/validation';
 const INITIAL = { name: '', leaderName: '', meetingDay: '', meetingTime: '', meetingLocation: '', frequency: '' };
 
 export function NewCareGroupForm() {
-  const { addCareGroup } = useApp();
+  const { data: meta } = useMetaQuery();
+  const createCareGroup = useCreateCareGroupMutation();
   const { values, set, reset } = useFormState(INITIAL);
-  const [category, setCategory] = useState<CareGroupCategory>(careGroupCategories[0] ?? 'Komunitas Persekutuan');
+  const [category, setCategory] = useState<CareGroupCategory>('Komunitas Persekutuan');
   const [submitted, setSubmitted] = useState(false);
   const [created, setCreated] = useState<string | null>(null);
+  const [error, setError] = useState('');
 
-  const categoryOptions = useMemo<Option<CareGroupCategory>[]>(() => careGroupCategories.map((c) => ({ value: c, label: c })), []);
+  const categoryOptions = useMemo<Option<CareGroupCategory>[]>(
+    () => (meta?.careGroupCategories ?? []).map((c) => ({ value: c, label: c })),
+    [meta?.careGroupCategories],
+  );
   const dayOptions = useMemo<Option[]>(() => MEETING_DAYS.map((d) => ({ value: d, label: d })), []);
   const errors = {
     name: required(values.name, 'Nama komsel wajib diisi.'),
@@ -27,22 +32,27 @@ export function NewCareGroupForm() {
     meetingTime: validateTime(values.meetingTime),
   };
 
-  function handleSubmit() {
+  async function handleSubmit() {
     setSubmitted(true);
     setCreated(null);
+    setError('');
     if (hasErrors(errors)) return;
-    addCareGroup({
-      name: values.name.trim(),
-      category,
-      leaderName: values.leaderName.trim(),
-      meetingDay: values.meetingDay,
-      meetingTime: values.meetingTime.trim(),
-      meetingLocation: values.meetingLocation.trim(),
-      frequency: values.frequency.trim(),
-    });
-    setCreated(values.name.trim());
-    reset();
-    setSubmitted(false);
+    try {
+      await createCareGroup.mutateAsync({
+        name: values.name.trim(),
+        category,
+        leaderName: values.leaderName.trim(),
+        meetingDay: values.meetingDay,
+        meetingTime: values.meetingTime.trim(),
+        meetingLocation: values.meetingLocation.trim(),
+        frequency: values.frequency.trim(),
+      });
+      setCreated(values.name.trim());
+      reset();
+      setSubmitted(false);
+    } catch (err) {
+      setError(err instanceof Error && err.message.trim() ? err.message : 'Komsel gagal dibuat.');
+    }
   }
 
   const err = (key: keyof typeof errors) => (submitted ? errors[key] : null);
@@ -56,7 +66,8 @@ export function NewCareGroupForm() {
       <TimeField value={values.meetingTime} onChangeText={set('meetingTime')} error={err('meetingTime')} />
       <TextField label="Lokasi" value={values.meetingLocation} onChangeText={set('meetingLocation')} />
       <TextField label="Frekuensi" value={values.frequency} onChangeText={set('frequency')} placeholder="2x per bulan" />
-      <Button label="Buat Komsel" icon={Plus} block onPress={handleSubmit} />
+      {error ? <Notice kind="error" text={error} /> : null}
+      <Button label="Buat Komsel" icon={Plus} block loading={createCareGroup.isPending} onPress={() => void handleSubmit()} />
       {created ? <Notice kind="success" text={`${created} dibuat.`} /> : null}
     </FormCard>
   );

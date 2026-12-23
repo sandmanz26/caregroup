@@ -1,5 +1,5 @@
 import { NativeTabs } from 'expo-router/native-tabs';
-import { useApp } from '@/store';
+import { useAuthStore } from '@/application/auth/authStore';
 import { colors, palette, fonts } from '@/ui';
 
 /**
@@ -7,7 +7,7 @@ import { colors, palette, fonts } from '@/ui';
  * Other destinations (Jadwal, Doa, Pengaturan, Tentang) are pushed stack screens — see prd.md Decision Log #23.
  */
 export default function TabsLayout() {
-  const { user } = useApp();
+  const user = useAuthStore((state) => state.user);
   const isMember = user?.role === 'jemaat';
   return (
     <NativeTabs

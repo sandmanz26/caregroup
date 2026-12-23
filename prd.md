@@ -9,7 +9,7 @@
 > Companion file: [changes.md](changes.md) logs *what shipped* per request.
 > This file describes *what the product currently is and is meant to be*.
 
-Last updated: 2026-12-23 (backend sync offline-first + upload multer — Decision Log #26)
+Last updated: 2026-12-23 (mobile cleanup legacy mock + finalisasi — Decision Log #36)
 
 ---
 
@@ -911,6 +911,130 @@ asked, what was decided, why.
     frontend, notifikasi push/WA, OTP, foto profil khusus, manajemen akun
     lanjutan. Rincian: `backend/README.md`; riwayat: `changes.md`
     2026-12-23.
+
+27. **Mobile: fondasi clean architecture + auth API** (2026-12-23).
+    Mode demo/mock tidak lagi dipakai; target akhir 100% data dari API.
+    Library: `zod`, `@tanstack/react-query`, `axios`, `zustand`. Layer:
+    `domain` (entity + kontrak repository), `application` (auth store
+    Zustand + hook React Query), `infrastructure` (axios client + refresh
+    single-flight, zod DTO/mapper, SecureStore session, query client),
+    `presentation` (provider + layar). Auth mobile sudah 100% API
+    (`/auth/login|register|logout|refresh|me|change-password`,
+    `PATCH /users/me`); token & user cache di SecureStore, idle timeout
+    30 mnt/umur 30 hari, revalidasi `/auth/me` saat online dengan fallback
+    cache offline; error backend dinormalisasi ke `ApiError`. URL API lewat
+    `EXPO_PUBLIC_API_URL`. Layar data lain masih memakai store lokal lama
+    sampai fase migrasi data + `RemoteSyncService` (`/sync/push`,
+    `/sync/pull`); demo login/reset dihapus dari UI/config. Verifikasi:
+    typecheck, lint, 177 unit test lulus; belum diuji di perangkat.
+    Rincian: `mobile/README.md`; riwayat: `changes.md` 2026-12-23 (2).
+
+28. **Mobile: data layer clean architecture untuk Meta, Care Group, dan
+    Me** (2026-12-23). Melanjutkan Decision #27. Ditambahkan entity +
+    repository kontrak domain, zod DTO + mapper infrastructure, repository
+    axios (`/meta`, `/care-groups`, `/directory`, `/statistics`,
+    `/care-groups/:id`, `/me/journey`, `/me/growth`, `/me/invitations`),
+    dan hook React Query di `application/` (`useMetaQuery`,
+    `useCareGroupsQuery`, `useCareGroupDetailQuery`, dll) melalui satu
+    `AppServicesProvider`. Hook hanya aktif saat auth terautentikasi.
+    Response divalidasi zod dan dipetakan ke entity domain (termasuk
+    `MeetingDetail.locked`, `ActivityPhotoDetail.url`,
+    `OtherTraining.date: string | null`). Belum ada layar yang dipindah ke
+    hook baru; migrasi layar dilakukan bertahap setelah ini. Verifikasi:
+    typecheck, lint, 182 unit test lulus. Rincian: `changes.md`
+    2026-12-23 (3).
+
+29. **Mobile: slice Event, Announcement, Materi dan wiring layar
+    read-only** (2026-12-23). Melanjutkan Decision #28. Repository +
+    zod DTO/mapper + hook React Query untuk `GET /events`,
+    `GET /announcements`, `GET /materi`; layar `JadwalScreen`,
+    `AnnouncementsCard`, tab Materi di `KomselScreen`, dan event di
+    `ProfilScreen` kini memakai API (bukan seed lokal). Test DTO/mapper
+    ditambah; typecheck, lint, 183 unit test lulus. Rincian:
+    `changes.md` 2026-12-23 (4).
+
+30. **Mobile: slice Prayer + Renungan (Temu Firman) dan mutations**
+    (2026-12-23). Melanjutkan Decision #29. Repository + zod DTO/mapper
+    + hook React Query + mutation untuk prayers (`GET/POST /prayers`,
+    `POST /prayers/:id/pray`) dan renungan (`GET /renungan`, detail,
+    like, komentar, check-in); `DoaScreen`, `TemuFirmanScreen`,
+    `RenunganDetail`, dan `TemuFirmanCard` kini memakai API (bukan
+    store lokal/seed). State per-user (`likedByMe`, `read`, `prayedByMe`)
+    dipakai dari server. Test DTO/mapper ditambah; typecheck, lint, 184
+    unit test lulus. Rincian: `changes.md` 2026-12-23 (5).
+
+31. **Mobile: Care Group tab + mutasi kehadiran/jobdesk/invitation**
+    (2026-12-23). Melanjutkan Decision #30. `KomselScreen` dan komponen
+    turunannya memakai API (`useCareGroupDetailQuery`, `useMetaQuery`,
+    `useCareGroupDirectoryQuery`, `useMyInvitationsQuery`,
+    `useAddInvitationMutation`, `useMyJourneyQuery`); `FaithfulJourney`
+    dihitung dari `/me/journey` + `/meta`; attendance toggle dan catatan
+    tidak hadir memakai `PATCH /care-groups/:id/meetings/:meetingId/attendance/:memberId`;
+    mutation meeting/description/jobdesk disiapkan untuk panel Leader.
+    Typecheck, lint, 184 unit test lulus. Rincian: `changes.md`
+    2026-12-23 (6).
+
+32. **Mobile: panel Leader, Presensi, Tentang/Ajukan Pelayanan, Profil
+    penuh API** (2026-12-23). Melanjutkan Decision #31. Ditambahkan
+    repository + hook untuk transfer, service application, pelayanan, dan
+    mutasi anggota/promosi/event. Panel Leader (Peserta, Kehadiran, Profil
+    CG, Statistik, Pengajuan, Presensi, Jadwal Komsel, Jadwal Khusus)
+    memakai API penuh. `ProfilScreen`, `PresensiScreen`,
+    `TentangScreen`+`ApplySection`, dan tab Event Super/Coach memakai API
+    (tanpa `useApp`/seed untuk alur utamanya). Verifikasi: typecheck,
+    lint, 185 unit test lulus. Sisa legacy: panel Super/Coach bagian
+    Peserta/User/Komsel/Rekap/Materi, Home cards/notifikasi, font/outbox,
+    dan `RemoteSyncService`. Rincian: `changes.md` 2026-12-23 (7).
+
+33. **Mobile: panel Super Admin, Coach, dan Home memakai API**
+    (2026-12-23). Melanjutkan Decision #32. Ditambahkan UserRepository
+    dan perluasan CareGroup/Materi/Transfer repository + hook; panel
+    Super Admin (Komsel, Peserta, Data User, Pending Registrations,
+    Materi, Pengajuan, Rekap, Event/Coaching), panel Coach, HomeScreen +
+    RoleHomes + HomeHeader + cards, serta komponen yang masih membaca
+    seed (MembershipCard, ServiceJourneyCard, CoverageCards, Jadwal,
+    Temu Firman kategori/journey) kini memakai API/meta. Tabs layout,
+    RequireRole, AdminScreen memakai auth store. Verifikasi: typecheck,
+    lint, 186 unit test lulus. Sisa: Pengaturan font/outbox lokal,
+    AppProvider/seed/platform legacy, dan `RemoteSyncService`.
+
+34. **Mobile: RemoteSyncService + snapshot cache terenkripsi**
+    (2026-12-23). Melanjutkan Decision #33. `SyncService` remote
+    (`/sync/push`, `/sync/pull`) + zod schema snapshot; `SyncProvider`
+    memulihkan snapshot terenkripsi saat launch (offline read), push
+    outbox pending, pull snapshot terbaru dengan cursor, simpan cursor +
+    snapshot di SQLCipher, sinkron ulang saat online, dan bersihkan cache
+    saat logout. Font scale pindah ke Zustand (`uiStore`); `AppProvider`
+    legacy tidak lagi dipasang di root layout, sehingga runtime memakai
+    API + React Query + SecureStore + SQLCipher. Mutation hooks masih
+    online-langsung (antrean mutation offline memakai outbox adalah
+    langkah berikutnya). Verifikasi: typecheck, lint, 188 unit test
+    lulus. Rincian: `changes.md` 2026-12-23 (9).
+
+35. **Mobile: antrean mutation offline (outbox) + optimistic update**
+    (2026-12-23). Melanjutkan Decision #34. `useOfflineMutation` memetakan
+    mutation domain ke action `/sync/push`, menyimpan ke outbox terenkripsi
+    saat offline/network error, memperbarui cache React Query secara
+    optimistic, dan memicu sinkron saat online. Mutation online-only
+    (auth, createUser/approve/promote) tetap langsung ke REST. Hook
+    mutation utama (attendance, meeting, CG, anggota, event, materi,
+    invitation, prayer, renungan, transfer, pengajuan, pelayanan, reject
+    pendaftar) sudah memakai jalur ini. Verifikasi: typecheck, lint, 188
+    unit test lulus. Sisa: cleanup file legacy store/seed/platform yang
+    masih dipakai test lama dan uji di perangkat.
+
+36. **Mobile: cleanup legacy mock/store dan finalisasi struktur**
+    (2026-12-23). Melanjutkan Decision #35. Seluruh store/reducer/seed/
+    auth lokal/credentials/session/throttle/sync lokal dan test legacy
+    dihapus dari runtime mobile; domain logic murni tetap ada dengan
+    konstanta katalog di `domain/logic/constants.ts` dan notifikasi
+    menerima announcements API. Storage SQLCipher dirampingkan; STARTUP
+    pindah ke `infrastructure/config/appConfig.ts`; PrivacyShield tanpa
+    DEMO_MODE. Test menjadi 6 suite/67 test (domain logic murni,
+    validation, clipboard, DTO+mapper auth/data/sync). Runtime mobile
+    sepenuhnya API + React Query + Zustand + SecureStore + SQLCipher.
+    Sisa: uji E2E perangkat & notifikasi push/foto asli. Rincian:
+    `changes.md` 2026-12-23 (11).
 
 ## 8. Pages That Must Handle "No Care Group" Gracefully
 

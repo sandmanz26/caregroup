@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react-native';
+import { useCreateEventMutation } from '@/application/event/queries';
 import { Button, Notice, SelectField, TextField, type Option } from '@/ui';
 import type { EventCategory } from '@/domain/types';
-import { useApp } from '@/store';
 import { useFormState } from '../hooks/useFormState';
 import { hasErrors, required, validateTime } from '../lib/validation';
 import { DateSelectField } from './DateSelectField';
@@ -27,11 +27,12 @@ const INITIAL = { title: '', date: '', time: '', location: '', audience: '', not
 
 /** Create-event form shared by Jadwal Khusus (Leader), Event / Jadwal Coaching (Super Admin) and Jadwal Pembinaan (Coach). */
 export function EventForm({ title, description, fixedCategory, categories = [], titlePlaceholder, notePlaceholder, audiencePlaceholder, titleLabel = 'Judul' }: EventFormProps) {
-  const { addEvent } = useApp();
+  const createEvent = useCreateEventMutation();
   const { values, set, reset } = useFormState(INITIAL);
   const [category, setCategory] = useState<EventCategory | ''>(fixedCategory ?? categories[0] ?? '');
   const [submitted, setSubmitted] = useState(false);
   const [done, setDone] = useState(false);
+  const [error, setError] = useState('');
 
   const categoryOptions = useMemo<Option<EventCategory>[]>(() => categories.map((c) => ({ value: c, label: c })), [categories]);
   const errors = {
@@ -40,22 +41,27 @@ export function EventForm({ title, description, fixedCategory, categories = [], 
     time: validateTime(values.time),
   };
 
-  function handleSubmit() {
+  async function handleSubmit() {
     setSubmitted(true);
     setDone(false);
+    setError('');
     if (hasErrors(errors) || !category) return;
     const audienceNote = values.audience.trim() ? `Untuk: ${values.audience.trim()}` : '';
-    addEvent({
-      date: values.date,
-      time: values.time.trim(),
-      title: values.title.trim(),
-      category,
-      location: values.location.trim(),
-      note: [audienceNote, values.note.trim()].filter(Boolean).join(' — ') || undefined,
-    });
-    reset();
-    setSubmitted(false);
-    setDone(true);
+    try {
+      await createEvent.mutateAsync({
+        date: values.date,
+        time: values.time.trim(),
+        title: values.title.trim(),
+        category,
+        location: values.location.trim(),
+        note: [audienceNote, values.note.trim()].filter(Boolean).join(' — ') || undefined,
+      });
+      reset();
+      setSubmitted(false);
+      setDone(true);
+    } catch (err) {
+      setError(err instanceof Error && err.message.trim() ? err.message : 'Jadwal gagal ditambahkan.');
+    }
   }
 
   const err = (key: keyof typeof errors) => (submitted ? errors[key] : null);
@@ -69,7 +75,8 @@ export function EventForm({ title, description, fixedCategory, categories = [], 
       <TextField label="Lokasi" value={values.location} onChangeText={set('location')} />
       {audiencePlaceholder ? <TextField label="Untuk Siapa (opsional)" value={values.audience} onChangeText={set('audience')} placeholder={audiencePlaceholder} /> : null}
       <TextField label="Catatan (opsional)" value={values.note} onChangeText={set('note')} placeholder={notePlaceholder} />
-      <Button label="Tambah" icon={Plus} block onPress={handleSubmit} />
+      {error ? <Notice kind="error" text={error} /> : null}
+      <Button label="Tambah" icon={Plus} block loading={createEvent.isPending} onPress={() => void handleSubmit()} />
       {done ? <Notice kind="success" text="Jadwal ditambahkan." /> : null}
     </FormCard>
   );

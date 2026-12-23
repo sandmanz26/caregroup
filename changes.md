@@ -12,6 +12,123 @@
 
 ---
 
+## 2026-12-23 (11) — Mobile: cleanup legacy mock/store + finalisasi struktur
+
+- **Dihapus**: `mobile/src/store/*` (AppProvider/reducer/initialState/persistence), `domain/data/seed.ts`, `domain/credentials.ts`, `domain/session.ts`, `domain/throttle.ts`, `platform/auth.ts`, `platform/credentials.ts`, `platform/session.ts`, `platform/sync.ts`, `platform/config.ts`, serta test legacy yang bergantung pada mock tersebut.
+- **Domain logic dipertahankan/dirapikan**: konstanta katalog runtime dipindah ke `domain/logic/constants.ts`; `capacity/members/notifications` tidak lagi import seed; `averageAttendancePct/avgAttendanceStatus` dipindah ke `logic/attendance.ts`; `nextMilestoneEvent` dipindah ke `logic/events.ts`; `StatistikSummary` ke `domain/types.ts`; `notifications` menerima announcements dari API.
+- **Runtime storage**: `platform/storage.ts` dirampingkan (hanya SQLCipher KV + fallback memory, tanpa migrasi payload mock lama); `SECRET_KEYS` disisakan `dbKey`. `STARTUP` pindah ke `infrastructure/config/appConfig.ts`; `PrivacyShield` tidak lagi memakai `DEMO_MODE`.
+- **Dokumentasi**: `mobile/README.md` & `mobile/SECURITY.md` disesuaikan (runtime 100% API + offline sync). Test sekarang 6 suite / 67 test (domain logic murni, validation, clipboard, auth/data/sync DTO+mapper); `typecheck`, `lint`, test lulus.
+
+---
+
+## 2026-12-23 (10) — Mobile: antrean mutation offline (outbox) + optimistic update
+
+- **Offline mutation helper**: `application/sync/offlineMutation.ts` + `syncTrigger.ts`.
+  - Jika offline (atau request gagal karena jaringan), mutation dipetakan ke aksi `/sync/push`, disimpan ke outbox terenkripsi, dan langsung memperbarui cache React Query (optimistic).
+  - Jika online, mutation tetap memanggil endpoint REST biasa; aksi online-only (login/register, createUser/approvePendingRegistration/promoteMember) tidak diantrekan.
+  - `SyncProvider` mendengarkan trigger untuk langsung push outbox + pull snapshot saat online kembali.
+- **Hook mutation yang memakai outbox**: attendance (toggle + catatan), meeting (tambah/edit), deskripsi/jobdesk CG, tambah anggota/CG/assign leader/coach/pindah anggota, event, materi, invitation, prayer (tambah/doakan), renungan (like/komentar/check-in), transfer (buat/resolve), pengajuan pelayanan (submit/review), presensi pelayanan, reject pendaftar. Hasil optimistic untuk like/pray/checkin dihitung dari cache saat ini.
+- **Verifikasi**: `typecheck`, `lint`, `npm test -- --runInBand` (14 suite, 188 test) lulus.
+- **Sisa**: cleanup file legacy `store/` + `domain/data/seed.ts` + `platform/auth|credentials|session|sync|config` (masih dipakai test lama) dan verifikasi pada perangkat.
+
+---
+
+## 2026-12-23 (9) — Mobile: RemoteSyncService, cache snapshot terenkripsi, dan pelepasan AppProvider
+
+- **Sync domain/infrastructure**: `domain/entities/sync.ts`, `domain/repositories/SyncService.ts`, `infrastructure/api/dto/sync.ts` (zod push/pull + schema snapshot lengkap), `infrastructure/sync/remoteSyncService.ts` (`POST /sync/push`, `GET /sync/pull?since=`), `infrastructure/sync/syncCache.ts` (hydrate seluruh cache React Query dari snapshot role-scoped), `infrastructure/sync/syncStorage.ts` (cursor + snapshot + outbox di SQLCipher lewat `encryptedKv`).
+- **SyncProvider**: saat login memulihkan snapshot terenkripsi dulu (bisa dibaca offline), push outbox pending, pull snapshot terbaru, simpan cursor + snapshot; sinkron ulang saat koneksi kembali; bersihkan cache + storage sync saat logout/unauth. State sync di `application/sync/syncStore.ts`; font scale pindah ke `application/ui/uiStore.ts` (Zustand, tersimpan terenkripsi).
+- **Root layout**: `AppProvider` legacy tidak lagi dipasang; provider runtime kini `QueryProvider → AppServicesProvider → AuthProvider → SyncProvider`. `PengaturanScreen` memakai ui/sync store (tanpa `useApp`). Semua komponen fitur sudah tidak memakai `useApp`/seed untuk data (kecuali file legacy store/tests).
+- **Catatan offline-first**: baca data offline via snapshot + cache React Query sudah aktif; `RemoteSyncService.push` + penyimpanan outbox siap, tetapi hook mutation saat ini masih memanggil API langsung (antrean mutation offline otomatis adalah langkah berikutnya).
+- **Verifikasi**: `typecheck`, `lint`, `npm test -- --runInBand` (14 suite, 188 test) lulus; test `syncDto.test.ts` ditambah.
+
+---
+
+## 2026-12-23 (8) — Mobile: panel Super Admin, Coach, dan Home memakai API
+
+- **Repository/mutation baru**: `UserRepository` (`GET/POST /users`, pending registrations approve/reject), perluasan `CareGroupRepository` (`listCareGroupDetails`, `createCareGroup`, `assignLeader`, `assignCoach`, `moveMember`), `MateriRepository.createMateri`, `TransferRepository.listMyTransfers`; hook React Query user/caregroup/materi/transfer terkait.
+- **Panel Super Admin penuh API**: `SuperPanel` (counts dari applications/transfers/pending), `KomselTab` + `CareGroupCard` + `NewCareGroupForm` (detail semua CG, assign leader/coach, buat CG + kategori meta), `PesertaTab` (semua CG detail, tambah anggota, pindah anggota, transfer requests API), `DataUserTab` + `CreateUserForm` + `UserList` + `PendingRegistrationsCard` (list/create user, approve/reject dengan one-time secret), `MateriTab` (list + create), `PengajuanTab`, `RekapTab` (`GET /pelayanan/recap`), `EventTab`/`CoachingTab` (events API).
+- **Panel Coach penuh API**: `CoachPanel` pakai `useCareGroupDetailsQuery`; `StatistikTab` API; `JadwalPembinaanTab` events API.
+- **Home & navigasi**: `HomeScreen`, `RoleHomes` (Super/Coach/Member tanpa CG), `HomeHeader` (notifikasi diturunkan dari query API; `buildNotifications` menerima `announcements`), `AttendanceReminderCard`, `RecentActivityCard`, `WartaAndContacts` (leader phone + church contacts dari meta), `MembershipCard`, `ServiceJourneyCard`, `TemuFirmanScreen`, `JadwalScreen`, `CoverageCards`, `EventTab` memakai meta/hooks API (tidak lagi import seed untuk data). Tabs layout, `RequireRole`, `AdminScreen` memakai auth store.
+- **Test**: mapping user/pending/created-user ditambah di `dataDto.test.ts`. `typecheck`, `lint`, 186 test lulus.
+- **Sisa legacy**: `PengaturanScreen` (font scale/outbox lokal), root layout (`useApp` untuk fontScale + hydration legacy), `AppProvider`/reducer/seed/platform sync lokal, dan `RemoteSyncService` belum disambungkan.
+
+---
+
+## 2026-12-23 (7) — Mobile: panel Leader, Presensi, Tentang/Ajukan Pelayanan, Profil penuh API
+
+- **Repository/mutation baru**:
+  - `CareGroupRepository`: `addMember`, `promoteMember`.
+  - `EventRepository`: `createEvent`.
+  - `TransferRepository` (`GET/POST /transfer-requests`, `PATCH /transfer-requests/:id`).
+  - `ServiceApplicationRepository` (`GET/POST /service-applications`, `PATCH /service-applications/:id/reviewed`).
+  - `PelayananRepository` (`GET /pelayanan/checkins/me`, `POST /pelayanan/checkins`, `GET /pelayanan/checkins`, `GET /pelayanan/recap`).
+  - Hook React Query: `useAddMemberMutation`, `usePromoteMemberMutation`, `useCreateEventMutation`, modul `transfer`, `service-application`, `pelayanan`.
+- **Panel Leader kini penuh API**: `LeaderPanel` (detail CG + hitung pengajuan), `PesertaTab` (tambah anggota, promosi, transfer request + daftar CG dari directory), `KehadiranTab` (attendance mutation), `ProfilTab` (deskripsi/jobdesk), `StatistikTab` (`/care-groups/statistics`), `PengajuanTab` + `ApplicationCard` (list + toggle reviewed), `PresensiTab` (list check-in), `JadwalKomselTab` + `EditMeetingSheet` (tambah/edit pertemuan), `JadwalKhususTab` (events API); `SaveTextCard`/`EventForm` mendukung async + error/loading.
+- **Layar lain penuh API**: `ProfilScreen` + `ProfileSections` (auth user + meta + growth + events + my pelayanan + care group name; tanpa `useApp`/seed), `PresensiScreen` (`useMetaQuery`, `useMyPelayananQuery`, `useCreatePelayananMutation`; tanpa `useApp`), `TentangScreen` + `ApplySection` (`useMetaQuery`, `useServiceApplicationsQuery`, `useSubmitServiceApplicationMutation`).
+- **Event tab Super/Coach**: `EventTab`, `CoachingTab`, `JadwalPembinaanTab` memakai `useEventsQuery` + `useCreateEventMutation` (list sudah API).
+- **Test**: mapping transfer/service application/pelayanan ditambah di `dataDto.test.ts`. `typecheck`, `lint`, test 185 lulus.
+
+---
+
+## 2026-12-23 (6) — Mobile: Care Group tab + attendance/jobdesk/invitation mutations
+
+- **Data layer**: `CareGroupRepository` ditambah mutasi `updateAttendance`, `addMeeting`, `updateMeeting`, `setDescription`, `setJobdesk`; `MeRepository` ditambah `createInvitation`; zod DTO request/response (`careGroup.ts`, `me.ts`) + implementasi axios.
+- **Application hooks**: `application/care-group/mutations.ts` (`useUpdateAttendanceMutation`, `useAddMeetingMutation`, `useUpdateMeetingMutation`, `useSetCgDescriptionMutation`, `useSetJobdeskMutation`), `application/me/mutations.ts` (`useAddInvitationMutation`); invalidasi cache care-group/events/me setelah mutasi.
+- **Layar/komponen dipindah ke API**:
+  - `KomselScreen` → auth store + `useCareGroupDetailQuery` + `useMateriQuery`; loading/error state; tanpa `useApp`.
+  - `InfoUmum` → `useMetaQuery` + `useCareGroupDirectoryQuery` (bukan seed `cgGeneralInfo`).
+  - `Jobdesk` → meta `cgRoleJobdesk`/`defaultPengurusJobdesk`.
+  - `Pertumbuhan` → `useMyInvitationsQuery`, `useAddInvitationMutation`, `useMyJourneyQuery`, `useMetaQuery`.
+  - `FaithfulJourneyCarousel` → `useMyJourneyQuery` + `useMetaQuery` (tidak lagi menghitung dari store lokal).
+  - `AttendanceMeetingCard` & `AbsentNote` → `useUpdateAttendanceMutation` (toggle hadir + catatan tidak hadir via API, debounce tetap).
+- **Verifikasi**: `npm run typecheck`, `npm run lint`, `npm test -- --runInBand` (13 suite, 184 test) lulus.
+
+---
+
+## 2026-12-23 (5) — Mobile: slice Prayer + Renungan (Temu Firman) dengan mutations
+
+- **Data layer**: kontrak `PrayerRepository` dan `RenunganRepository`; tipe `Renungan` diperluas (`image.url`, `likedByMe`, `read`) dan `Prayer` (`prayedByMe`); zod DTO + mapper (`dto/renungan.ts`, `dto/prayer.ts`, `contentMapper.ts`); implementasi axios:
+  - Renungan: `GET /renungan`, `GET /renungan/:id`, `POST /renungan/:id/like`, `POST /renungan/:id/comments`, `POST /renungan/:id/checkin`
+  - Prayers: `GET /prayers`, `POST /prayers`, `POST /prayers/:id/pray`
+- **Application hooks** (`application/renungan/queries.ts`, `application/prayer/queries.ts`): `useRenunganListQuery`, `useRenunganDetailQuery`, `useToggleRenunganLikeMutation`, `useAddRenunganCommentMutation`, `useRenunganCheckinMutation`, `usePrayersQuery` (hanya aktif untuk Coach/Super Admin), `useCreatePrayerMutation`, `usePrayMutation`; cache React Query diupdate/invalidasi setelah mutation.
+- **Layar/komponen dipindah ke API**: `DoaScreen` (list, tambah, doakan + state loading/error; kategori dari `/meta`), `TemuFirmanScreen` (list + status selesai dari `read`), `RenunganDetail` (like, komentar 1x, tandai selesai via check-in; tanpa `useApp`), `TemuFirmanCard` di Home.
+- **Test**: test mapping renungan + prayer (per-user flags) di `dataDto.test.ts`; `typecheck`, `lint`, `npm test -- --runInBand` lulus (13 suite, 184 test).
+
+---
+
+## 2026-12-23 (4) — Mobile: slice Event, Announcement, Materi + wiring layar read-only
+
+- **Data layer baru**: kontrak `EventRepository`, `AnnouncementRepository`, `MateriRepository`; zod DTO + mapper (`infrastructure/api/dto/{event,announcement,materi}.ts`, `mappers/contentMapper.ts`), implementasi axios (`GET /events`, `/announcements`, `/materi`), query keys, dan hook `useEventsQuery`, `useAnnouncementsQuery`, `useMateriQuery`; semua repository didaftarkan di `AppServicesProvider`.
+- **Layar/komponen yang dipindah ke API**:
+  - `JadwalScreen` → `useEventsQuery()` (loading/error/empty state).
+  - `AnnouncementsCard` → `useAnnouncementsQuery()` (tidak lagi import `announcements` dari seed; loading/empty state).
+  - `KomselScreen` tab Materi → `useMateriQuery()`.
+  - `ProfilScreen` GrowthCard events → `useEventsQuery()` (growth/training sudah API dari slice sebelumnya).
+- **Test**: `dataDto.test.ts` ditambah test mapping event/announcement/materi. `typecheck`, `lint`, `expo test -- --runInBand` lulus (13 suite, 183 test).
+
+---
+
+## 2026-12-23 (3) — Mobile: data layer clean architecture (Meta, Care Group, Me) + React Query hooks
+
+- **Domain**: `src/domain/entities/careGroup.ts` (`CareGroupSummary`, `CareGroupDetail`, `MeetingDetail` dengan `locked`, `ActivityPhotoDetail.url`, `CareGroupDirectoryItem`, `CareGroupStatistics`), `entities/meta.ts` (`AppMeta`), `entities/me.ts` (`MyJourney`, `MyGrowth`, `MyInvitation`); kontrak `domain/repositories/{CareGroupRepository,MetaRepository,MeRepository}.ts`. `OtherTraining.date` kini `DateString | null` mengikuti DTO backend.
+- **Infrastructure**: zod DTO + mapper untuk `care-groups`, `me`, `meta`; implementasi `CareGroupRepositoryImpl` (`GET /care-groups`, `/directory`, `/statistics`, `/:id`), `MetaRepositoryImpl` (`GET /meta`), `MeRepositoryImpl` (`GET /me/journey`, `/growth`, `/invitations`); semua response divalidasi zod lewat `parseApiResponse` dan dipetakan ke entity domain.
+- **Application**: `AppServicesProvider` menggantikan `AuthServicesProvider` (satu composition root untuk auth + meta + care group + me); hook React Query `useMetaQuery`, `useCareGroupsQuery`, `useCareGroupDirectoryQuery`, `useCareGroupDetailQuery`, `useCareGroupStatisticsQuery`, `useMyJourneyQuery`, `useMyGrowthQuery`, `useMyInvitationsQuery`; query keys terpusat di `application/queryKeys.ts`; hook hanya aktif saat auth terautentikasi.
+- **Tests**: test baru `dataDto.test.ts` (validasi + mapping care group detail/statistics, meta, me journey/growth/invitations). `npm run typecheck`, `npm run lint`, `npm test -- --runInBand` (13 suite, 182 test) lulus.
+- **Layar pertama memakai hook baru**: `ProfilScreen` kini mengambil `growthDates` + `otherTrainings` dari `useMyGrowthQuery()` (`GET /me/growth`), bukan store lokal; bagian lain masih legacy. `.env` lokal terdeteksi oleh Expo CLI; gunakan `.env.local` sesuai `.env.example`.
+
+---
+
+## 2026-12-23 (2) — Mobile: fondasi clean architecture + integrasi auth API
+
+- **Dependency baru (`mobile/`)**: `zod`, `@tanstack/react-query`, `axios`, `zustand` (via `npx expo install -- --legacy-peer-deps`, `node_modules` mobile di-install ulang).
+- **Clean architecture mulai diterapkan** — `src/domain/entities/auth.ts`, `src/domain/repositories/AuthRepository.ts`, `src/application/auth/` (`authStore` Zustand, `AuthServicesProvider`, hook `useLoginMutation`, `useRegisterMutation`, `useLogout`, `useUpdateProfileMutation`, `useChangePasswordMutation`), `src/infrastructure/` (`api/client.ts` axios + interceptor refresh single-flight, `api/dto/auth.ts` zod, `api/errors.ts` normalisasi error backend, `api/mappers/authMapper.ts`, `config/env.ts` validasi `EXPO_PUBLIC_API_URL`, `storage/authSessionStorage.ts` SecureStore, `query/queryClient.ts` + koneksi AppState/expo-network), `src/presentation/providers/` (`QueryProvider`, `AuthProvider`), dan `src/infrastructure/repositories/AuthRepositoryImpl.ts`.
+- **Auth mobile kini 100% API**: login/register/logout/refresh/me/ubah profil (`PATCH /users/me`)/ubah sandi (`POST /auth/change-password` dengan refreshToken aktif). Access/refresh token + user cache di SecureStore (`shema.auth.session.v2`), idle timeout 30 mnt & max age 30 hari dipertahankan, revalidasi `/auth/me` saat online tapi user cache tetap dipakai saat offline, 401 → refresh single-flight → retry; error backend (`LOGIN_LOCKED` + `retryAfterSec`, validasi, dll) dinormalisasi ke `ApiError`.
+- **Layar auth/profil diperbarui**: `LoginScreen` tanpa daftar akun demo + lockout dari error server; `RegisterScreen` memakai `POST /auth/register`; `PengaturanForms` profil/sandi memakai mutation API; `PengaturanScreen` tanpa card "Reset data demo"; logout di `HomeHeader` & `ProfilScreen` memakai `useLogout` (clear SecureStore + `queryClient.clear()`).
+- **Bridge sementara**: `AppProvider` lama tidak lagi mengelola sesi/auth; ia hanya menyalin `authUser.id` dari auth store ke reducer lokal agar layar yang belum dimigrasi tetap bisa dibuka sampai fase data. `extra.demoMode` dihapus dari `app.json`/`app.config.ts`/`eas.json`. `.env.example` ditambah (`EXPO_PUBLIC_API_URL`).
+- **Verifikasi**: `npm run typecheck`, `npm run lint`, `npm test -- --runInBand` (12 suite, 177 test, termasuk test baru DTO+mapper auth) semua lulus. Belum diuji di simulator/perangkat (blocker build masih sama) dan layar data lain belum memakai API.
+
+---
+
 ## 2026-12-23 — Backend API: sync offline-first, upload multer, dan penyesuaian akses mobile
 
 - **Offline-first sync (`backend/src/modules/sync/`)** — `POST /api/v1/sync/push` dan `GET /api/v1/sync/pull?since=` sesuai kontrak `mobile/src/platform/sync.ts`. Push memproses entry berurutan, idempoten per `(userId, entry.id)` lewat tabel `SyncOperation` (status `applied`/`rejected`, error aman tanpa PII), mengembalikan `acks` + `cursor`; maksimal 100 entry/request. Action mobile yang didukung dipetakan ke service yang sudah ada dengan RBAC server (termasuk `toggleAttendance`, `toggleApplicationReviewed`, `setPengurusJobdesk`, `addMateri`, dll). Aksi yang menerbitkan kata sandi sementara/pendaftaran publik (`createUser`, `approvePendingRegistration`, `promoteMember`, `registerUser`) ditolak `SYNC_ACTION_ONLINE_ONLY` (harus online). Pull mengembalikan snapshot data scoped per peran (`{ type: 'snapshot', data }`) bila cursor berbeda; tabel `SyncRevision` global dinaikkan setiap mutasi authenticated sukses (hook `onSend` di `plugins/audit.ts`, sync push bump sendiri).

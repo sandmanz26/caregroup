@@ -1,30 +1,39 @@
 import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, View } from 'react-native';
 import { UserPlus } from 'lucide-react-native';
-import { roleProgressionStages } from '@/domain/data/seed';
-import { computeJourneyProgress, formatShortDate } from '@/domain/logic';
-import type { User } from '@/domain/types';
+import { useAddInvitationMutation } from '@/application/me/mutations';
+import { useMyInvitationsQuery, useMyJourneyQuery } from '@/application/me/queries';
+import { useMetaQuery } from '@/application/meta/queries';
+import { formatShortDate } from '@/domain/logic';
 import { FaithfulJourneyCarousel } from '@/features/shared/FaithfulJourney';
-import { useApp } from '@/store';
-import { Button, Divider, Stepper, Text, TextField, colors, space, KEYBOARD_BEHAVIOR } from '@/ui';
+import { Button, Divider, Notice, Stepper, Text, TextField, colors, space, KEYBOARD_BEHAVIOR } from '@/ui';
 import { Panel } from './Panel';
 
-export function Pertumbuhan({ user }: { user: User }) {
-  const { invitations, addInvitation, careGroups, bibleReadingCheckins } = useApp();
+export function Pertumbuhan() {
+  const invitationsQuery = useMyInvitationsQuery();
+  const journeyQuery = useMyJourneyQuery();
+  const metaQuery = useMetaQuery();
+  const createInvitation = useAddInvitationMutation();
   const [inviteName, setInviteName] = useState('');
+  const [error, setError] = useState('');
 
-  const myInvitations = useMemo(() => invitations.filter((i) => i.memberId === user.memberId), [invitations, user.memberId]);
-  const stageIndex = useMemo(
-    () => computeJourneyProgress({ careGroups, bibleReadingCheckins, invitations }, user).fruitful.stageIndex,
-    [careGroups, bibleReadingCheckins, invitations, user],
+  const myInvitations = useMemo(() => invitationsQuery.data ?? [], [invitationsQuery.data]);
+  const steps = useMemo(
+    () => (metaQuery.data?.roleProgressionStages ?? []).map((stage) => stage.label),
+    [metaQuery.data],
   );
-  const steps = useMemo(() => roleProgressionStages.map((s) => s.label), []);
+  const stageIndex = journeyQuery.data?.fruitful.stageIndex ?? 0;
 
-  function submit() {
+  async function submit() {
     const name = inviteName.trim();
-    if (!name) return;
-    addInvitation(name);
-    setInviteName('');
+    if (!name || createInvitation.isPending) return;
+    setError('');
+    try {
+      await createInvitation.mutateAsync(name);
+      setInviteName('');
+    } catch (err) {
+      setError(err instanceof Error && err.message.trim() ? err.message : 'Ajakan gagal disimpan.');
+    }
   }
 
   return (
@@ -36,9 +45,10 @@ export function Pertumbuhan({ user }: { user: User }) {
 
       <Panel title="Ajak Orang Baru">
         <Text variant="callout" color={colors.textSecondary}>Catat setiap orang yang berhasil kamu ajak bergabung ke Care Group.</Text>
-        <TextField value={inviteName} onChangeText={setInviteName} placeholder="Nama orang yang diajak" accessibilityLabel="Nama orang yang diajak"
-          returnKeyType="done" onSubmitEditing={submit} />
-        <Button label="Tambah" icon={UserPlus} block onPress={submit} disabled={!inviteName.trim()} />
+        <TextField value={inviteName} onChangeText={(v) => { setInviteName(v); setError(''); }} placeholder="Nama orang yang diajak" accessibilityLabel="Nama orang yang diajak"
+          returnKeyType="done" onSubmitEditing={() => void submit()} />
+        {error ? <Notice kind="error" text={error} /> : null}
+        <Button label="Tambah" icon={UserPlus} block onPress={() => void submit()} disabled={!inviteName.trim() || createInvitation.isPending} loading={createInvitation.isPending} />
         {myInvitations.length > 0 ? (
           <View>
             {myInvitations.map((i, idx) => (

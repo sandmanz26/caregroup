@@ -1,7 +1,9 @@
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useApp } from '@/store';
+import { useAuthStore } from '@/application/auth/authStore';
+import { useCareGroupDetailQuery } from '@/application/care-group/queries';
+import { useMateriQuery } from '@/application/materi/queries';
 import { Card, IconTile, PressableScale, Screen, Sheet, Text, colors, space } from '@/ui';
 import { Anggota } from './components/Anggota';
 import { InfoUmum } from './components/InfoUmum';
@@ -40,7 +42,9 @@ const NO_GROUP_SUBTITLE = {
 
 /** Komsel tab. Deep link: `/komsel?tab=kehadiran` opens that section's sheet. */
 export default function KomselScreen() {
-  const { user, myCareGroup, careGroups, materi } = useApp();
+  const user = useAuthStore((state) => state.user);
+  const detailQuery = useCareGroupDetailQuery(user?.careGroupId);
+  const materiQuery = useMateriQuery();
   const { tab } = useLocalSearchParams<{ tab?: string }>();
   const [openId, setOpenId] = useState<SectionId | null>(() => parseSection(tab));
 
@@ -59,27 +63,44 @@ export default function KomselScreen() {
   if (!user) return null;
   const isLeader = user.role === 'admin' || user.role === 'super_admin';
 
-  if (!myCareGroup) {
+  if (!user.careGroupId) {
     return (
       <Screen title="Program Care Group" subtitle={NO_GROUP_SUBTITLE[user.role]}>
-        <InfoUmum careGroups={careGroups} />
+        <InfoUmum />
         <Jobdesk careGroup={null} />
       </Screen>
     );
   }
 
+  if (detailQuery.isLoading) {
+    return (
+      <Screen title="Program Care Group">
+        <Text variant="callout" color={colors.textSecondary}>Memuat Care Group...</Text>
+      </Screen>
+    );
+  }
+
+  if (detailQuery.isError || !detailQuery.data) {
+    return (
+      <Screen title="Program Care Group">
+        <Text variant="callout" color={colors.textSecondary}>Gagal memuat Care Group. Coba lagi nanti.</Text>
+      </Screen>
+    );
+  }
+
+  const myCareGroup = detailQuery.data;
   const openDef = SECTIONS.find((s) => s.id === openId);
   return (
     <Screen overline={myCareGroup.category} title={myCareGroup.name}>
       <KomselHero careGroup={myCareGroup} />
       <SectionGrid onOpen={setOpenId} />
       <Sheet visible={!!openDef} onClose={close} title={openDef?.label} scroll={openId !== 'anggota'}>
-        {openId === 'info' ? <InfoUmum careGroups={careGroups} /> : null}
+        {openId === 'info' ? <InfoUmum /> : null}
         {openId === 'jobdesk' ? <Jobdesk careGroup={myCareGroup} /> : null}
         {openId === 'anggota' ? <Anggota careGroup={myCareGroup} /> : null}
         {openId === 'kehadiran' ? <AttendanceSection group={myCareGroup} canEdit={isLeader} emptyBody="Pertemuan komsel akan muncul di sini." /> : null}
-        {openId === 'pertumbuhan' ? <Pertumbuhan user={user} /> : null}
-        {openId === 'materi' ? <Materi items={materi} /> : null}
+        {openId === 'pertumbuhan' ? <Pertumbuhan /> : null}
+        {openId === 'materi' ? <Materi items={materiQuery.data ?? []} /> : null}
       </Sheet>
     </Screen>
   );

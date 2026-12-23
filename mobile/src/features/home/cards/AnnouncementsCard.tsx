@@ -1,6 +1,6 @@
 import { memo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { announcements } from '@/domain/data/seed';
+import { useAnnouncementsQuery } from '@/application/announcement/queries';
 import { formatLongDate, formatShortDate } from '@/domain/logic';
 import type { Announcement } from '@/domain/types';
 import { Card, List, ListRow, Sheet, Text, colors, space } from '@/ui';
@@ -25,15 +25,22 @@ function AnnouncementDetail({ item }: { item: Announcement }) {
 
 export const AnnouncementsCard = memo(function AnnouncementsCard() {
   const [selected, setSelected] = useState<Announcement | null>(null);
+  const { data: announcements = [], isLoading } = useAnnouncementsQuery();
   return (
     <>
       <Card>
         <CardTitle title="Pengumuman" />
-        <List>
-          {announcements.map((a) => (
-            <ListRow key={a.id} meta={formatShortDate(a.date)} title={a.title} subtitle={a.body} numberOfLines={2} chevron onPress={() => setSelected(a)} accessibilityHint="Buka pengumuman" />
-          ))}
-        </List>
+        {announcements.length === 0 ? (
+          <Text variant="callout" color={colors.textTertiary}>
+            {isLoading ? 'Memuat pengumuman...' : 'Belum ada pengumuman.'}
+          </Text>
+        ) : (
+          <List>
+            {announcements.map((a) => (
+              <ListRow key={a.id} meta={formatShortDate(a.date)} title={a.title} subtitle={a.body} numberOfLines={2} chevron onPress={() => setSelected(a)} accessibilityHint="Buka pengumuman" />
+            ))}
+          </List>
+        )}
       </Card>
       <Sheet visible={!!selected} onClose={() => setSelected(null)} title={selected?.title}>
         {selected ? <AnnouncementDetail item={selected} /> : null}

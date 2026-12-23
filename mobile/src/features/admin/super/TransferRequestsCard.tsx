@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import { View } from 'react-native';
+import { useResolveTransferMutation, useTransfersQuery } from '@/application/transfer/queries';
 import { Badge, Button, Card, colors, List, ListRow, space, Text } from '@/ui';
 import { formatShortDate } from '@/domain/logic';
-import { useApp } from '@/store';
 
 export function TransferRequestsCard() {
-  const { transferRequests, resolveTransferRequest } = useApp();
+  const { data: transferRequests = [] } = useTransfersQuery();
+  const resolve = useResolveTransferMutation();
   const waiting = useMemo(() => transferRequests.filter((r) => r.status === 'menunggu'), [transferRequests]);
   const resolved = useMemo(() => transferRequests.filter((r) => r.status !== 'menunggu'), [transferRequests]);
 
@@ -23,8 +24,25 @@ export function TransferRequestsCard() {
             <Text variant="footnote" color={colors.textTertiary}>Diteruskan {r.requestedBy} · {formatShortDate(r.date)}{r.reason ? ` · ${r.reason}` : ''}</Text>
           </View>
           <View style={{ flexDirection: 'row', gap: space.md }}>
-            <View style={{ flex: 1 }}><Button label="Pindahkan" block accessibilityHint={`Pindahkan ${r.memberName} ke ${r.toGroupName}`} onPress={() => resolveTransferRequest(r.id, true)} /></View>
-            <View style={{ flex: 1 }}><Button label="Tolak" variant="secondary" block accessibilityHint={`Tolak permintaan pindah ${r.memberName}`} onPress={() => resolveTransferRequest(r.id, false)} /></View>
+            <View style={{ flex: 1 }}>
+              <Button
+                label="Pindahkan"
+                block
+                loading={resolve.isPending}
+                accessibilityHint={`Pindahkan ${r.memberName} ke ${r.toGroupName}`}
+                onPress={() => resolve.mutate({ id: r.id, approve: true })}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button
+                label="Tolak"
+                variant="secondary"
+                block
+                loading={resolve.isPending}
+                accessibilityHint={`Tolak permintaan pindah ${r.memberName}`}
+                onPress={() => resolve.mutate({ id: r.id, approve: false })}
+              />
+            </View>
           </View>
         </View>
       ))}

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { Pencil } from 'lucide-react-native';
-import { cgRoleJobdesk, defaultPengurusJobdesk } from '@/domain/data/seed';
+import { useMetaQuery } from '@/application/meta/queries';
 import type { CareGroup } from '@/domain/types';
 import { Badge, Divider, Text, colors, space } from '@/ui';
 import { Panel } from './Panel';
@@ -13,12 +13,15 @@ interface JobdeskRow {
 }
 
 export function Jobdesk({ careGroup }: { careGroup: CareGroup | null }) {
-  const pengurusItems = careGroup?.pengurusJobdesk ?? defaultPengurusJobdesk;
-  const anggota = cgRoleJobdesk.find((r) => r.role === 'Anggota');
+  const { data: meta } = useMetaQuery();
+  const roleJobdesk = meta?.cgRoleJobdesk ?? [];
+  const defaultJobdesk = meta?.defaultPengurusJobdesk ?? [];
+  const pengurusItems = careGroup?.pengurusJobdesk ?? defaultJobdesk;
+  const anggota = roleJobdesk.find((r) => r.role === 'Anggota');
   const rows: JobdeskRow[] = [
     ...(anggota ? [anggota] : []),
     { role: 'Pengurus CG', items: pengurusItems, editedByLeader: true },
-    ...cgRoleJobdesk.filter((r) => r.role !== 'Anggota'),
+    ...roleJobdesk.filter((r) => r.role !== 'Anggota'),
   ];
 
   return (

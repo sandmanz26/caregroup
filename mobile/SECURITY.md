@@ -4,8 +4,9 @@ Dokumen ini menjelaskan model ancaman aplikasi, kontrol yang sudah ada di klien,
 dikerjakan di sisi server saat backend dibuat. Aplikasi menyimpan data pribadi anggota gereja, jadi
 perlakukan semuanya sebagai data pribadi sesuai **UU PDP No. 27 Tahun 2022**.
 
-> Status: belum ada backend. Seluruh data masih data contoh di perangkat. Kontrol klien di bawah
-> melindungi data **di perangkat**; ia tidak bisa menggantikan autentikasi dan otorisasi di server.
+> Status: backend sudah terintegrasi (auth JWT + refresh rotation, RBAC server, sync `/sync/push`
+> & `/sync/pull`). Data server di-cache di SQLCipher terenkripsi; token & sesi di SecureStore.
+> Kontrol klien di bawah melindungi data **di perangkat** dan tidak menggantikan otorisasi server.
 
 ## 1. Kelas data
 

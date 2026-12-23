@@ -1,12 +1,12 @@
 import { KeyboardAvoidingView } from 'react-native';
+import { useAuthStore } from '@/application/auth/authStore';
 import { EmptyState, Screen, KEYBOARD_BEHAVIOR } from '@/ui';
-import { useApp } from '@/store';
 import { CoachPanel } from './coach/CoachPanel';
 import { LeaderPanel } from './leader/LeaderPanel';
 import { SuperPanel } from './super/SuperPanel';
 
 function Panel() {
-  const { user } = useApp();
+  const user = useAuthStore((state) => state.user);
   switch (user?.role) {
     case 'admin':
       return <LeaderPanel />;

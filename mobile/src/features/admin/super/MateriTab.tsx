@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react-native';
+import { useCreateMateriMutation, useMateriQuery } from '@/application/materi/queries';
 import { Button, Card, colors, Notice, space, Text, TextField } from '@/ui';
-import { useApp } from '@/store';
 import { FormCard, Stack } from '../components/FormCard';
 import { useFormState } from '../hooks/useFormState';
 import { hasErrors, required } from '../lib/validation';
@@ -10,21 +10,37 @@ const INITIAL = { week: '', title: '', verse: '', summary: '', questions: '' };
 
 /** Weekly CG materi (route tab id stays 'renungan'). */
 export function MateriTab() {
-  const { materi, addMateri } = useApp();
+  const { data: materi = [] } = useMateriQuery();
+  const createMateri = useCreateMateriMutation();
   const { values, set, reset } = useFormState(INITIAL);
   const [submitted, setSubmitted] = useState(false);
   const [added, setAdded] = useState(false);
+  const [error, setError] = useState('');
 
   const errors = { title: required(values.title, 'Judul wajib diisi.'), summary: required(values.summary, 'Ringkasan wajib diisi.') };
 
-  function handleSubmit() {
+  async function handleSubmit() {
     setSubmitted(true);
     setAdded(false);
+    setError('');
     if (hasErrors(errors)) return;
-    addMateri({ week: values.week.trim(), title: values.title.trim(), verse: values.verse.trim(), summary: values.summary.trim(), questions: values.questions.trim() });
-    reset();
-    setSubmitted(false);
-    setAdded(true);
+    try {
+      await createMateri.mutateAsync({
+        week: values.week.trim(),
+        title: values.title.trim(),
+        verse: values.verse.trim(),
+        summary: values.summary.trim(),
+        questions: values.questions
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean),
+      });
+      reset();
+      setSubmitted(false);
+      setAdded(true);
+    } catch (err) {
+      setError(err instanceof Error && err.message.trim() ? err.message : 'Materi CG gagal ditambahkan.');
+    }
   }
 
   return (
@@ -35,7 +51,8 @@ export function MateriTab() {
         <TextField label="Judul" value={values.title} onChangeText={set('title')} error={submitted ? errors.title : null} />
         <TextField label="Ringkasan" value={values.summary} onChangeText={set('summary')} multiline error={submitted ? errors.summary : null} />
         <TextField label="Pertanyaan diskusi (satu per baris)" value={values.questions} onChangeText={set('questions')} multiline />
-        <Button label="Tambah" icon={Plus} block onPress={handleSubmit} />
+        {error ? <Notice kind="error" text={error} /> : null}
+        <Button label="Tambah" icon={Plus} block loading={createMateri.isPending} onPress={() => void handleSubmit()} />
         {added ? <Notice kind="success" text="Materi CG ditambahkan." /> : null}
       </FormCard>
 

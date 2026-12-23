@@ -1,4 +1,4 @@
-import { CG_MAX_MEMBERS, CG_MIN_MEMBERS } from '../data/seed'
+import { CG_MAX_MEMBERS, CG_MIN_MEMBERS } from './constants'
 import type { CapacityStatus } from '../types'
 
 /** Care Group size health: below minimum, ready to split (multiply), or just right. */

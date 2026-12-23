@@ -1,8 +1,6 @@
-import { announcements } from '../data/seed'
-import type { DateString, DomainState, NotificationItem, User } from '../types'
+import type { Announcement, DateString, DomainState, NotificationItem, User } from '../types'
 import { latestIncompleteMeeting } from './attendance'
 import { daysUntilBirthday, formatShortDate, TODAY } from './date'
-import { selectMyCareGroup } from './selectors'
 
 type NotificationState = Pick<
   DomainState,
@@ -13,11 +11,11 @@ type NotificationState = Pick<
   | 'pendingRegistrations'
   | 'transferRequests'
   | 'events'
->
+> & { announcements?: readonly Announcement[] }
 
 /** Notifications are derived from existing data — there is no "read" state. */
 export function buildNotifications(state: NotificationState, user: User, todayStr: DateString = TODAY): NotificationItem[] {
-  const myCareGroup = selectMyCareGroup(state, user)
+  const myCareGroup = state.careGroups.find((group) => group.id === user.careGroupId) ?? null
   const items: NotificationItem[] = []
 
   if (user.role !== 'super_admin') {
@@ -116,7 +114,8 @@ export function buildNotifications(state: NotificationState, user: User, todaySt
     if (mine) items.push({ id: 'cg', title: `Kamu membina ${mine} Care Group`, sub: 'Buka Panel Pembinaan', href: '/admin' })
   }
 
-  const a = announcements[0]
+  const announcementList = state.announcements ?? []
+  const a = announcementList[0]
   if (a) items.push({ id: 'ann', title: `Pengumuman: ${a.title}`, sub: formatShortDate(a.date) })
 
   return items

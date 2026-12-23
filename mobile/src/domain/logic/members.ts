@@ -1,4 +1,4 @@
-import { journeyStages } from '../data/seed'
+import { journeyStages } from './constants'
 import type { DateString, JourneyStageId, Member } from '../types'
 import { daysUntilBirthday, TODAY } from './date'
 

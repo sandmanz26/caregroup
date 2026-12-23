@@ -3,8 +3,9 @@ import { type LayoutChangeEvent, type ScrollViewInstance, View } from 'react-nat
 import { useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { BookOpenText, CalendarDays, CircleHelp, CircleUser, HandHelping, HeartHandshake, Info, Settings, ShieldCheck, Users } from 'lucide-react-native';
+import { useAuthStore } from '@/application/auth/authStore';
+import { useCareGroupDetailQuery } from '@/application/care-group/queries';
 import type { AppHref } from '@/domain/types';
-import { useApp } from '@/store';
 import { TODAY, computeAttendanceStats } from '@/domain/logic';
 import { Card, Text, colors, space } from '@/ui';
 import { AttendanceReminderCard, AnnouncementsCard, MembershipCard, NextMeetingCard, RecentActivityCard, ServiceJourneyCard, TemuFirmanCard, WartaAndContacts } from './cards';
@@ -16,7 +17,8 @@ import { ShortcutGrid, type ShortcutItem } from './ShortcutGrid';
 import { FaithfulJourneyCarousel } from '../shared/FaithfulJourney';
 
 function MemberHome() {
-  const { user, myCareGroup } = useApp();
+  const user = useAuthStore((state) => state.user);
+  const { data: myCareGroup } = useCareGroupDetailQuery(user?.careGroupId);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const bodyY = useRef(0);
   const qaY = useRef(0);
@@ -80,10 +82,18 @@ function MemberHome() {
 
 /** The role-specific home body. */
 function HomeBody() {
-  const { user, myCareGroup } = useApp();
+  const user = useAuthStore((state) => state.user);
+  const { data: myCareGroup, isLoading } = useCareGroupDetailQuery(user?.careGroupId);
   if (!user) return null;
   if (user.role === 'super_admin') return <SuperAdminHome />;
   if (user.role === 'coach') return <CoachHome />;
+  if (user.careGroupId && isLoading) {
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
+        <Text variant="callout" color={colors.textSecondary}>Memuat data Care Group...</Text>
+      </View>
+    );
+  }
   if (!myCareGroup) return <MemberWithoutGroupHome />;
   return <MemberHome />;
 }

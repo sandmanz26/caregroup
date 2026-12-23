@@ -20,6 +20,4 @@ export const secureStore: SecretStore = {
 
 export const SECRET_KEYS = {
   dbKey: 'shema.db.key.v1',
-  session: 'shema.session.v1',
-  throttle: 'shema.auth.throttle.v1',
 } as const

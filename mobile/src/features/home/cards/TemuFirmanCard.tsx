@@ -1,17 +1,17 @@
 import { memo } from 'react';
 import { View } from 'react-native';
 import { BookOpenText, CheckCircle2 } from 'lucide-react-native';
-import { useApp } from '@/store';
+import { useRenunganListQuery } from '@/application/renungan/queries';
 import { Card, PressableScale, Text, colors, shadow, space } from '@/ui';
 import { go } from '../navigation';
 import { CardTitle } from '../parts';
 import { IconDisc } from './IconDisc';
 
 export const TemuFirmanCard = memo(function TemuFirmanCard() {
-  const { user, renunganList, bibleReadingCheckins } = useApp();
+  const { data: renunganList = [] } = useRenunganListQuery();
   const today = renunganList[0];
-  if (!today || !user) return null;
-  const done = bibleReadingCheckins.some((c) => c.userId === user.id && c.date === today.date);
+  if (!today) return null;
+  const done = today.read === true;
   return (
     <PressableScale onPress={() => go('/temu-firman')} pressScale={0.99} accessibilityLabel={`Temu Firman. ${today.title}, ${today.verse}. ${done ? 'Sudah selesai hari ini' : 'Belum selesai'}`} accessibilityHint="Buka Temu Firman">
       <Card style={shadow.raised}>

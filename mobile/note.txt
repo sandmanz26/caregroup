@@ -1,0 +1,12 @@
+Akun demo (semua kata sandi: demo123):
+  - jemaat      0812-1111-2222  (Calvin Tanto)
+  - admin       0812-3456-7890  (Andra Wijaya)
+  - super_admin 0812-9999-0000  (Pdt. Budi Santoso)
+  - coach       0812-8888-3333  (Pdt. Yohanes Setiawan)
+rendydendimara@Rendys-Mac-mini backend % 
+
+cd mobile
+npx expo prebuild --platform android
+
+cd mobile/android
+./gradlew assembleRelease

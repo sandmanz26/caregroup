@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { faithfulJourneys } from '@/domain/data/seed';
+import { useMetaQuery } from '@/application/meta/queries';
 import { FaithfulJourneyCarousel } from '@/features/shared/FaithfulJourney';
-import { useApp } from '@/store';
+import { useRenunganListQuery } from '@/application/renungan/queries';
 import { Card, Sheet, Text, colors, space, KEYBOARD_BEHAVIOR } from '@/ui';
 import { RenunganDetail } from './components/RenunganDetail';
 import { RenunganRow } from './components/RenunganRow';
@@ -37,15 +37,18 @@ function useReachedEnd() {
  * scroll position, which `Screen` does not expose (gap: Screen has no onScroll/onLayout pass-through).
  */
 export default function TemuFirmanScreen() {
-  const { renunganList, user, bibleReadingCheckins } = useApp();
+  const metaQuery = useMetaQuery();
+  const faithfulJourneys = metaQuery.data?.faithfulJourneys ?? [];
+  const renunganQuery = useRenunganListQuery();
+  const renunganList = useMemo(() => renunganQuery.data ?? [], [renunganQuery.data]);
   const [todayItem, ...pastItems] = renunganList;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = useMemo(() => renunganList.find((r) => r.id === selectedId) ?? null, [renunganList, selectedId]);
   const track = useReachedEnd();
 
   const doneDates = useMemo(
-    () => new Set(bibleReadingCheckins.filter((c) => c.userId === user?.id).map((c) => c.date)),
-    [bibleReadingCheckins, user?.id],
+    () => new Set(renunganList.filter((item) => item.read).map((item) => item.date)),
+    [renunganList],
   );
 
   return (
@@ -63,6 +66,9 @@ export default function TemuFirmanScreen() {
           <Text variant="largeTitle" accessibilityRole="header">Temu Firman</Text>
         </View>
 
+        {renunganQuery.isLoading ? (
+          <Text variant="callout" color={colors.textSecondary}>Memuat renungan...</Text>
+        ) : null}
         {todayItem ? (
           <Card onLayout={track.onCardLayout} style={{ gap: space.md }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm }}>

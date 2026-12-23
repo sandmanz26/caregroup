@@ -1,17 +1,20 @@
 import { useMemo } from 'react';
 import { View } from 'react-native';
+import { usePelayananCheckinsQuery } from '@/application/pelayanan/queries';
 import { Badge, Card, colors, EmptyState, space, Text } from '@/ui';
 import { formatLongDate } from '@/domain/logic';
 import type { CareGroup } from '@/domain/types';
-import { useApp } from '@/store';
 import { Stack } from '../components/FormCard';
 
 export function PresensiTab({ group }: { group: CareGroup }) {
-  const { pelayananCheckins } = useApp();
+  const { data: pelayananCheckins = [], isLoading } = usePelayananCheckinsQuery();
   const checkins = useMemo(
     () => pelayananCheckins.filter((c) => c.careGroupId === group.id).sort((a, b) => b.date.localeCompare(a.date)),
     [pelayananCheckins, group.id],
   );
+  if (isLoading) {
+    return <EmptyState title="Memuat presensi" body="Sedang mengambil presensi pelayanan." />;
+  }
   if (checkins.length === 0) {
     return <EmptyState title="Belum ada presensi" body="Presensi pelayanan mandiri dari anggota komsel akan muncul di sini." />;
   }

@@ -14,16 +14,9 @@ npx expo run:android   # development build di emulator Android (butuh Android St
 Aplikasi memakai modul native (tab bar native, gesture handler, reanimated), jadi jalankan sebagai
 **development build**, bukan Expo Go.
 
-Akun demo ada di layar Masuk saat mode demo aktif (Calvin — Anggota, Andra — Ketua Komsel, Pdt. Budi —
-Super Admin, Pdt. Yohanes — Coach; ketuk saja, atau ketik Nomor WA-nya dengan kata sandi `demo123`). Data
-disimpan di perangkat dalam database **terenkripsi** (lihat bagian Keamanan) dan bisa dikembalikan lewat
-Pengaturan → Reset data demo. Tanggal "hari ini" dikunci 13 Agustus 2026.
-
-### Mode demo
-
-`extra.demoMode` di `app.json` (nilai awal `true`). Build produksi mematikannya lewat
-`SHEMA_DEMO_MODE=false` (sudah diatur di profil EAS `production`; `app.config.ts` membacanya). Saat mati:
-daftar akun demo dan "Reset data demo" disembunyikan, `loginDemo` tidak ada, dan akun demo tidak bisa login.
+Login memakai akun backend (seed backend: Calvin `0812-1111-2222`, Andra `0812-3456-7890`, Pdt. Budi
+`0812-9999-0000`, Pdt. Yohanes `0812-8888-3333`; sandi `demo123`). Mode demo lokal sudah dihapus dari UI;
+sesi disimpan di SecureStore dan data lokal tetap terenkripsi SQLCipher (lihat bagian Keamanan).
 
 ### Dependensi native & dev build
 
@@ -52,14 +45,15 @@ npx expo-doctor     # konfigurasi & versi dependency
 
 ```
 src/
-  app/        rute expo-router saja (re-export layar dari features/)
-  features/   layar per area: home, komsel, temu-firman, presensi, admin, profil, tentang, jadwal, doa, auth
-  ui/         design system: token (palet logo 60/30/10) + komponen
-  domain/     tipe, data contoh, logika murni (tanpa React) + unit test; validation.ts, session.ts, throttle.ts
-  platform/   config (mode demo, konstanta keamanan), storage terenkripsi, kredensial, sesi, auth,
-              jaringan, sync/outbox, log — semua yang menyentuh native/OS
-  store/      state aplikasi (reducer murni + AppProvider), hook useApp()
-assets/       ikon, splash, logo, ilustrasi Faithful Journey
+  app/            rute expo-router saja (re-export layar dari features/)
+  features/       layar per area: home, komsel, temu-firman, presensi, admin, profil, tentang, jadwal, doa, auth
+  ui/             design system: token (palet logo 60/30/10) + komponen
+  domain/         entity, kontrak repository, tipe, logika murni + unit test
+  application/    Zustand stores (auth/sync/ui) + hook React Query per fitur (queries + mutations offline)
+  infrastructure/ axios client + interceptor, zod DTO/mapper, repositories, SecureStore, SQLCipher KV, sync cache, query client
+  presentation/   provider Query/Auth/Sync + komponen lintas layar
+  platform/       utilitas native/runtime: storage SQLCipher, jaringan, clipboard, actions, log
+assets/           ikon, splash, logo, ilustrasi Faithful Journey
 ```
 
 ## Navigasi
@@ -90,6 +84,40 @@ autolinking ke `./node_modules`, dan Jest memakai `roots`/`moduleDirectories` ya
 sini hanya sebagai peer dependency Expo/expo-router agar tidak dicari ke folder induk. Jangan menghapus
 `metro.config.js` atau pengaturan itu.
 
+
+## Integrasi API (fondasi + auth)
+
+Backend sekarang dipakai untuk autentikasi. Siapkan URL backend di `.env.local` (gitignored), contoh ada di `.env.example`:
+
+```bash
+cp .env.example .env.local
+# iOS Simulator      -> http://localhost:3000
+# Android Emulator   -> http://10.0.2.2:3000
+# Device fisik       -> http://<IP-komputer>:3000
+```
+
+Variabel yang dibaca: `EXPO_PUBLIC_API_URL` (tanpa `/api/v1`; client menambahkan sendiri).
+
+Struktur clean architecture yang mulai dipakai:
+
+```
+src/
+  domain/           # entity + kontrak repository (AuthRepository, tipe auth)
+  application/      # state sesi (zustand) + hook React Query auth (useLoginMutation, dll)
+  infrastructure/   # config env, axios client + interceptor refresh, zod DTO, mapper, secure session storage, query client
+  presentation/     # provider Query + Auth, layar & komponen (masih menyusun ke folder presentation bertahap)
+  app/              # route expo-router
+```
+
+Alur auth:
+- login/register/logout/refresh/me/ubah profil/ubah sandi memakai API backend;
+- access token + refresh token + user cache disimpan di SecureStore (`shema.auth.session.v2`);
+- refresh token dirotasi single-flight di axios interceptor (aman terhadap reuse detection backend);
+- `GET /auth/me` direvalidasi saat online, tetapi user cache tetap dipakai saat offline (offline-first);
+- idle timeout 30 menit & umur sesi 30 hari tetap berlaku di klien.
+
+Catatan fase: layar data lain (Care Group, Firman, Presensi, Admin, dll) **belum** dipindahkan ke API pada fase ini dan masih memakai store lokal lama; migrasi data + `RemoteSyncService` (`/sync/push`, `/sync/pull`) adalah fase berikutnya. Mode demo login sudah dihapus.
+
 ## Keamanan
 
 Ringkasan (detail, model ancaman, dan syarat sisi server ada di [`SECURITY.md`](./SECURITY.md)):
@@ -106,8 +134,8 @@ Ringkasan (detail, model ancaman, dan syarat sisi server ada di [`SECURITY.md`](
   kontrol akses; RBAC server tetap wajib.
 - Tidak ada `console.*` di luar `src/platform/log.ts` (no-op di rilis).
 
-## Batasan prototipe
+## Batasan saat ini
 
-Belum ada backend: data masih data contoh di perangkat dan sinkronisasi hanya menguras outbox secara lokal
-(`LocalOnlySyncService`). Integrasi API, autentikasi server, RBAC server, notifikasi push, dan foto asli
-adalah tahap berikutnya.
+Runtime mobile sudah 100% API: auth, seluruh layar data, query, mutation, dan offline-first (snapshot
+pull + outbox push + cache terenkripsi). Notifikasi push dan foto asli adalah tahap berikutnya.
+Aplikasi belum diuji di perangkat/simulator karena blocker build (§HANDOVER).

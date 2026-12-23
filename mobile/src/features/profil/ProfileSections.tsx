@@ -1,20 +1,21 @@
 import { View } from 'react-native';
 import { Check } from 'lucide-react-native';
-import { growthMilestones, journeyStages, roleLabels } from '@/domain/data/seed';
+import { useMetaQuery } from '@/application/meta/queries';
+import type { AuthenticatedUser } from '@/domain/entities/auth';
 import { formatBirthDate, formatShortDate, nextMilestoneEvent } from '@/domain/logic';
-import type { CareGroup, Event, GrowthDates, OtherTraining, User } from '@/domain/types';
+import type { Event, GrowthDates, OtherTraining } from '@/domain/types';
 import { Card, List, ListRow, Section, Stepper, Text, colors, fonts, palette, space } from '@/ui';
 
-export function FullInfoCard({ user, careGroup }: { user: User; careGroup: CareGroup | null }) {
-  const member = careGroup?.members.find((m) => m.id === user.memberId);
+export function FullInfoCard({ user, careGroupName }: { user: AuthenticatedUser; careGroupName: string }) {
+  const { data: meta } = useMetaQuery();
   const rows: [string, string][] = [
     ['Nama Lengkap', user.name],
     ['Nomor WA', user.phone],
-    ['Peran', roleLabels[user.role]],
-    ['Care Group', careGroup?.name || '-'],
-    ['Alamat', member?.address || '-'],
-    ['Universitas', member?.university || '-'],
-    ['Tanggal Lahir', member?.birthDate ? formatBirthDate(member.birthDate) : '-'],
+    ['Peran', meta?.roleLabels[user.role] ?? '-'],
+    ['Care Group', careGroupName || '-'],
+    ['Alamat', user.address || '-'],
+    ['Universitas', user.university || '-'],
+    ['Tanggal Lahir', user.birthDate ? formatBirthDate(user.birthDate) : '-'],
   ];
   return (
     <Section title="Informasi Lengkap">
@@ -36,14 +37,16 @@ export function FullInfoCard({ user, careGroup }: { user: User; careGroup: CareG
 }
 
 export function JourneyCard({ stageId }: { stageId: string }) {
-  const index = journeyStages.findIndex((s) => s.id === stageId);
+  const { data: meta } = useMetaQuery();
+  const stages = meta?.journeyStages ?? [];
+  const index = stages.findIndex((s) => s.id === stageId);
   if (index < 0) return null;
   return (
     <Section title="Perjalanan Pelayanan">
       <Card style={{ gap: space.md }}>
-        <Stepper steps={journeyStages.map((s) => s.label)} current={index} />
+        <Stepper steps={stages.map((s) => s.label)} current={index} />
         <Text variant="callout" color={colors.textSecondary}>
-          Tahap saat ini: <Text variant="callout" weight={fonts.bold}>{journeyStages[index]?.label}</Text>
+          Tahap saat ini: <Text variant="callout" weight={fonts.bold}>{stages[index]?.label}</Text>
         </Text>
       </Card>
     </Section>
@@ -61,11 +64,13 @@ function GrowthMark({ done }: { done: boolean }) {
 }
 
 export function GrowthCard({ dates, events }: { dates: GrowthDates; events: readonly Event[] }) {
+  const { data: meta } = useMetaQuery();
+  const milestones = meta?.growthMilestones ?? [];
   return (
     <Section title="Shema Growth">
       <Card style={{ paddingVertical: space.xs }}>
         <List>
-          {growthMilestones.map((m) => {
+          {milestones.map((m) => {
             const date = dates[m.id];
             const next = date ? undefined : nextMilestoneEvent(events, m.id);
             const status = date ? `Selesai ${formatShortDate(date)}` : next ? `Berikutnya ${formatShortDate(next.date)}` : 'Belum ada jadwal';

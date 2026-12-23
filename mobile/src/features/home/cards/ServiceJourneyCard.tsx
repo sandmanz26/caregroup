@@ -1,11 +1,13 @@
 import { memo, useMemo } from 'react';
-import { journeyStages } from '@/domain/data/seed';
+import { useMetaQuery } from '@/application/meta/queries';
 import type { User } from '@/domain/types';
 import { Card, Stepper, Text, colors, fonts, space } from '@/ui';
 import { CardTitle } from '../parts';
 
 export const ServiceJourneyCard = memo(function ServiceJourneyCard({ user, showCurrent }: { user: User; showCurrent?: boolean }) {
-  const steps = useMemo(() => journeyStages.map((s) => s.label), []);
+  const { data: meta } = useMetaQuery();
+  const journeyStages = useMemo(() => meta?.journeyStages ?? [], [meta?.journeyStages]);
+  const steps = useMemo(() => journeyStages.map((s) => s.label), [journeyStages]);
   const current = Math.max(0, journeyStages.findIndex((s) => s.id === user.journeyStageId));
   return (
     <Card>

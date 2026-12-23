@@ -1,7 +1,8 @@
 import { memo, useMemo } from 'react';
 import { View } from 'react-native';
 import { ClipboardList } from 'lucide-react-native';
-import { useApp } from '@/store';
+import { useAuthStore } from '@/application/auth/authStore';
+import { useCareGroupDetailQuery } from '@/application/care-group/queries';
 import { attendanceEditDeadline, formatShortDate, latestIncompleteMeeting } from '@/domain/logic';
 import { Card, Text, colors, palette, space } from '@/ui';
 import { go } from '../navigation';
@@ -9,7 +10,8 @@ import { LinkAction } from '../parts';
 import { IconDisc } from './IconDisc';
 
 export const AttendanceReminderCard = memo(function AttendanceReminderCard() {
-  const { myCareGroup } = useApp();
+  const user = useAuthStore((state) => state.user);
+  const { data: myCareGroup } = useCareGroupDetailQuery(user?.careGroupId);
   const candidate = useMemo(() => (myCareGroup ? latestIncompleteMeeting(myCareGroup) : undefined), [myCareGroup]);
   if (!myCareGroup || !candidate) return null;
   const filled = Object.keys(candidate.attendance).length;

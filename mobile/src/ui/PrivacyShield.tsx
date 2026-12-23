@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { AppState, Platform, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import * as ScreenCapture from 'expo-screen-capture';
-import { DEMO_MODE } from '@/platform/config';
 import { log } from '@/platform/log';
 import { colors } from './theme';
 
@@ -17,8 +16,8 @@ const LOGO = require('../../assets/logo-shema.png') as number;
  *   are NOT blocked on iOS — that would be intrusive for a members' app.
  * - Android: the recents thumbnail can only be hidden with FLAG_SECURE, which
  *   `preventScreenCaptureAsync` sets. It is applied while a user is signed in (`protect`) and, as a
- *   side effect, also blocks screenshots on those screens. Skipped in demo mode (fake data; lets
- *   designers take screenshots). The overlay below is still drawn on Android for the 'background' state.
+ *   side effect, also blocks screenshots on those screens. The overlay below is still drawn on Android
+ *   for the 'background' state.
  */
 export function PrivacyShield({ protect }: { protect: boolean }) {
   const [covered, setCovered] = useState(AppState.currentState !== 'active');
@@ -37,7 +36,7 @@ export function PrivacyShield({ protect }: { protect: boolean }) {
   }, []);
 
   useEffect(() => {
-    if (Platform.OS !== 'android' || DEMO_MODE || !protect) return;
+    if (Platform.OS !== 'android' || !protect) return;
     void ScreenCapture.preventScreenCaptureAsync('shema-pii').catch((e) => log.warn('FLAG_SECURE failed', e));
     return () => {
       void ScreenCapture.allowScreenCaptureAsync('shema-pii').catch(() => undefined);

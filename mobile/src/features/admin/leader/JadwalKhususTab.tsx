@@ -1,12 +1,10 @@
-import { useMemo } from 'react';
-import { useApp } from '@/store';
+import { useEventsQuery } from '@/application/event/queries';
 import { EventForm } from '../components/EventForm';
 import { EventList } from '../components/EventList';
 import { Stack } from '../components/FormCard';
 
 export function JadwalKhususTab() {
-  const { events } = useApp();
-  const khusus = useMemo(() => events.filter((e) => e.category === 'Acara Khusus'), [events]);
+  const { data: events = [] } = useEventsQuery({ category: 'Acara Khusus' });
   return (
     <Stack>
       <EventForm
@@ -16,7 +14,7 @@ export function JadwalKhususTab() {
         titleLabel="Nama Acara"
         titlePlaceholder="Makan Bersama Komsel"
       />
-      <EventList events={khusus} />
+      <EventList events={events} />
     </Stack>
   );
 }

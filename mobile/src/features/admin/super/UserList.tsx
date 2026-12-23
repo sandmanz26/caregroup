@@ -1,9 +1,11 @@
+import { useMetaQuery } from '@/application/meta/queries';
+import type { ManagedUser } from '@/domain/entities/user';
+import type { CareGroup } from '@/domain/types';
 import { Badge, Card, List, ListRow, Section } from '@/ui';
-import { roleLabels } from '@/domain/data/seed';
-import type { Account, CareGroup } from '@/domain/types';
 import { accountRoleTone } from '../lib/labels';
 
-export function UserList({ users, careGroups }: { users: Account[]; careGroups: CareGroup[] }) {
+export function UserList({ users, careGroups }: { users: ManagedUser[]; careGroups: CareGroup[] }) {
+  const { data: meta } = useMetaQuery();
   return (
     <Section title={`${users.length} User Terdaftar`}>
       <Card>
@@ -15,7 +17,7 @@ export function UserList({ users, careGroups }: { users: Account[]; careGroups: 
                 key={u.id}
                 title={u.name}
                 subtitle={`${u.phone}${cg ? ` · ${cg.name}` : ''}`}
-                trailing={<Badge label={roleLabels[u.role]} tone={accountRoleTone(u.role)} />}
+                trailing={<Badge label={meta?.roleLabels[u.role] ?? u.role} tone={accountRoleTone(u.role)} />}
               />
             );
           })}

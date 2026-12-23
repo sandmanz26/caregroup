@@ -1,38 +1,53 @@
 import { useState } from 'react';
 import { PasswordField } from '@/features/auth/PasswordField';
-import type { CareGroup, User } from '@/domain/types';
+import { useChangePasswordMutation, useUpdateProfileMutation } from '@/application/auth/useAuth';
+import type { AuthenticatedUser } from '@/domain/entities/auth';
 import { fieldError, validateBirthDate } from '@/domain/validation';
-import { useApp } from '@/store';
 import { Button, Card, Notice, Section, TextField, space } from '@/ui';
 
 type Message = { kind: 'success' | 'error'; text: string } | null;
 
 const PASSWORD_MISMATCH = 'Kata sandi baru dan ulangannya tidak sama.';
 
-export function ProfileForm({ user, careGroup }: { user: User; careGroup: CareGroup | null }) {
-  const { updateProfile } = useApp();
-  const member = careGroup?.members.find((m) => m.id === user.memberId);
+function errorMessage(error: unknown, fallback: string): string {
+  return error instanceof Error && error.message.trim() ? error.message : fallback;
+}
+
+export function ProfileForm({ user }: { user: AuthenticatedUser }) {
+  const updateProfileMutation = useUpdateProfileMutation();
+  const hasMemberProfile = Boolean(user.memberId);
   const [name, setName] = useState(user.name);
-  const [address, setAddress] = useState(member?.address ?? '');
-  const [university, setUniversity] = useState(member?.university ?? '');
-  const [birthDate, setBirthDate] = useState(member?.birthDate ?? '');
+  const [address, setAddress] = useState(user.address ?? '');
+  const [university, setUniversity] = useState(user.university ?? '');
+  const [birthDate, setBirthDate] = useState(user.birthDate ?? '');
   const [message, setMessage] = useState<Message>(null);
 
   const birthDateError = fieldError(validateBirthDate(birthDate));
-  const canSave = name.trim().length > 0 && !birthDateError;
+  const busy = updateProfileMutation.isPending;
+  const canSave = name.trim().length > 0 && !birthDateError && !busy;
   const edit = (setter: (v: string) => void) => (v: string) => { setter(v); setMessage(null); };
 
-  function save() {
+  async function save() {
     if (!canSave) return;
-    const result = updateProfile({ name: name.trim(), address: address.trim(), university: university.trim(), birthDate: birthDate.trim() });
-    setMessage(result.ok ? { kind: 'success', text: 'Profil tersimpan.' } : { kind: 'error', text: result.error });
+    setMessage(null);
+    try {
+      await updateProfileMutation.mutateAsync({
+        name: name.trim(),
+        address: address.trim(),
+        university: university.trim(),
+        birthDate: birthDate.trim(),
+      });
+      setMessage({ kind: 'success', text: 'Profil tersimpan.' });
+    } catch (err) {
+      setMessage({ kind: 'error', text: errorMessage(err, 'Profil gagal disimpan.') });
+    }
   }
 
   return (
     <Section title="Ubah Profil">
       <Card style={{ gap: space.md }}>
         <TextField label="Nama lengkap" value={name} onChangeText={edit(setName)} autoComplete="name" textContentType="name" autoCapitalize="words" returnKeyType="next" />
-        {member ? (
+        {hasMemberProfile ? (
           <>
             <TextField label="Alamat" value={address} onChangeText={edit(setAddress)} autoComplete="street-address" textContentType="fullStreetAddress" returnKeyType="next" />
             <TextField label="Universitas" value={university} onChangeText={edit(setUniversity)} autoCapitalize="words" returnKeyType="next" />
@@ -55,20 +70,21 @@ export function ProfileForm({ user, careGroup }: { user: User; careGroup: CareGr
           editable={false}
         />
         {message ? <Notice kind={message.kind} text={message.text} /> : null}
-        <Button label="Simpan profil" onPress={save} disabled={!canSave} block />
+        <Button label="Simpan profil" onPress={() => void save()} disabled={!canSave} loading={busy} block />
       </Card>
     </Section>
   );
 }
 
 export function PasswordForm() {
-  const { changePassword } = useApp();
+  const changePasswordMutation = useChangePasswordMutation();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
   const [message, setMessage] = useState<Message>(null);
+  const busy = changePasswordMutation.isPending;
 
-  const canSave = current.length > 0 && next.length > 0 && confirm.length > 0;
+  const canSave = current.length > 0 && next.length > 0 && confirm.length > 0 && !busy;
   const edit = (setter: (v: string) => void) => (v: string) => { setter(v); setMessage(null); };
 
   async function save() {
@@ -77,14 +93,15 @@ export function PasswordForm() {
       setMessage({ kind: 'error', text: PASSWORD_MISMATCH });
       return;
     }
-    const result = await changePassword(current, next);
-    if (result.ok) {
+    setMessage(null);
+    try {
+      await changePasswordMutation.mutateAsync({ currentPassword: current, newPassword: next });
       setCurrent('');
       setNext('');
       setConfirm('');
       setMessage({ kind: 'success', text: 'Kata sandi diubah.' });
-    } else {
-      setMessage({ kind: 'error', text: result.error });
+    } catch (err) {
+      setMessage({ kind: 'error', text: errorMessage(err, 'Kata sandi gagal diubah.') });
     }
   }
 
@@ -93,9 +110,9 @@ export function PasswordForm() {
       <Card style={{ gap: space.md }}>
         <PasswordField label="Kata sandi saat ini" value={current} onChangeText={edit(setCurrent)} autoComplete="current-password" textContentType="password" returnKeyType="next" />
         <PasswordField label="Kata sandi baru" hint="Minimal 8 karakter, berisi huruf dan angka" value={next} onChangeText={edit(setNext)} autoComplete="new-password" textContentType="newPassword" returnKeyType="next" />
-        <PasswordField label="Ulangi kata sandi baru" value={confirm} onChangeText={edit(setConfirm)} autoComplete="new-password" textContentType="newPassword" returnKeyType="go" onSubmitEditing={save} />
+        <PasswordField label="Ulangi kata sandi baru" value={confirm} onChangeText={edit(setConfirm)} autoComplete="new-password" textContentType="newPassword" returnKeyType="go" onSubmitEditing={() => void save()} />
         {message ? <Notice kind={message.kind} text={message.text} /> : null}
-        <Button label="Ubah kata sandi" onPress={save} disabled={!canSave} block />
+        <Button label="Ubah kata sandi" onPress={() => void save()} disabled={!canSave} loading={busy} block />
       </Card>
     </Section>
   );

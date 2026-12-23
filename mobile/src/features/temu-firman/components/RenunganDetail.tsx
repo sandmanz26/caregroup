@@ -3,9 +3,14 @@ import { KeyboardAvoidingView, View } from 'react-native';
 import { CheckCircle2, Heart, Image as ImageIcon, Lock, MessageCircle, Share2, Volume2 } from 'lucide-react-native';
 import { formatLongDate } from '@/domain/logic';
 import type { Renungan } from '@/domain/types';
-import { useApp } from '@/store';
+import { useAuthStore } from '@/application/auth/authStore';
+import {
+  useAddRenunganCommentMutation,
+  useRenunganCheckinMutation,
+  useToggleRenunganLikeMutation,
+} from '@/application/renungan/queries';
 import { shareText } from '@/platform/actions';
-import { Button, Divider, PressableScale, Text, TextField, colors, palette, radius, space, KEYBOARD_BEHAVIOR } from '@/ui';
+import { Button, Divider, Notice, PressableScale, Text, TextField, colors, palette, radius, space, KEYBOARD_BEHAVIOR } from '@/ui';
 
 type Props = {
   item: Renungan;
@@ -27,14 +32,21 @@ function VerseBlock({ item }: { item: Renungan }) {
 }
 
 function CommentSection({ item }: { item: Renungan }) {
-  const { user, addRenunganComment } = useApp();
+  const user = useAuthStore((state) => state.user);
+  const addComment = useAddRenunganCommentMutation();
   const [text, setText] = useState('');
+  const [error, setError] = useState('');
   const alreadyCommented = item.comments.some((c) => c.userId === user?.id);
 
-  function submit() {
-    if (!text.trim()) return;
-    addRenunganComment(item.id, text.trim());
-    setText('');
+  async function submit() {
+    if (!text.trim() || addComment.isPending) return;
+    setError('');
+    try {
+      await addComment.mutateAsync({ renunganId: item.id, text: text.trim() });
+      setText('');
+    } catch (err) {
+      setError(err instanceof Error && err.message.trim() ? err.message : 'Komentar gagal dikirim.');
+    }
   }
 
   return (
@@ -49,19 +61,20 @@ function CommentSection({ item }: { item: Renungan }) {
       ) : (
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.sm }}>
           <View style={{ flex: 1 }}>
-            <TextField value={text} onChangeText={setText} placeholder="Tulis komentar… (1x per orang)" accessibilityLabel="Tulis komentar"
-              returnKeyType="send" onSubmitEditing={submit} />
+            <TextField value={text} onChangeText={(v) => { setText(v); setError(''); }} placeholder="Tulis komentar… (1x per orang)" accessibilityLabel="Tulis komentar"
+              returnKeyType="send" onSubmitEditing={() => void submit()} />
           </View>
-          <Button label="Kirim" onPress={submit} disabled={!text.trim()} />
+          <Button label="Kirim" onPress={() => void submit()} disabled={!text.trim() || addComment.isPending} loading={addComment.isPending} />
         </View>
       )}
+      {error ? <Notice kind="error" text={error} /> : null}
     </View>
   );
 }
 
 function ActionBar({ item }: { item: Renungan }) {
-  const { user, renunganLikedIds, toggleRenunganLike } = useApp();
-  const liked = (user ? renunganLikedIds[user.id] ?? [] : []).includes(item.id);
+  const toggleLike = useToggleRenunganLikeMutation();
+  const liked = item.likedByMe === true;
 
   function share() {
     void shareText(`${item.title}\n${item.verse}\n\nRenungan harian Shema — Temu Firman`);
@@ -71,7 +84,7 @@ function ActionBar({ item }: { item: Renungan }) {
   const rowStyle = { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 } as const;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xl }}>
-      <PressableScale onPress={() => toggleRenunganLike(item.id)} haptic accessibilityLabel={liked ? `Batal suka, ${item.likes} suka` : `Suka, ${item.likes} suka`}
+      <PressableScale onPress={() => toggleLike.mutate(item.id)} haptic accessibilityLabel={liked ? `Batal suka, ${item.likes} suka` : `Suka, ${item.likes} suka`}
         accessibilityState={{ selected: liked }} style={rowStyle}>
         <Heart size={18} color={tint} fill={liked ? colors.link : 'none'} />
         <Text variant="subhead" color={tint}>{item.likes}</Text>
@@ -89,11 +102,19 @@ function ActionBar({ item }: { item: Renungan }) {
 }
 
 function MarkDoneButton({ item, reachedEnd }: { item: Renungan; reachedEnd: boolean }) {
-  const { user, bibleReadingCheckins, markSaatTeduhDone } = useApp();
-  const done = bibleReadingCheckins.some((c) => c.userId === user?.id && c.date === item.date);
+  const checkin = useRenunganCheckinMutation();
+  const done = item.read === true;
   if (done) return <Button label="Sudah selesai saat teduh hari ini" variant="success" icon={CheckCircle2} block disabled />;
   if (!reachedEnd) return <Button label="Baca sampai selesai untuk menandai" variant="secondary" icon={Lock} block disabled />;
-  return <Button label="Tandai Selesai Saat Teduh" icon={CheckCircle2} block onPress={markSaatTeduhDone} />;
+  return (
+    <Button
+      label="Tandai Selesai Saat Teduh"
+      icon={CheckCircle2}
+      block
+      loading={checkin.isPending}
+      onPress={() => checkin.mutate(item.id)}
+    />
+  );
 }
 
 /** Full renungan: verse, illustration, audio chip, text, prayer guide, actions, comments. */

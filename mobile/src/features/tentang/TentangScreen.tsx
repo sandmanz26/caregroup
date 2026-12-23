@@ -1,9 +1,9 @@
 import { View } from 'react-native';
 import { Lock } from 'lucide-react-native';
-import { sdaRoles } from '@/domain/data/seed';
+import { useAuthStore } from '@/application/auth/authStore';
+import { useMetaQuery } from '@/application/meta/queries';
 import { canApplyForPelayanan } from '@/domain/logic';
 import { FormScroll } from '@/features/profil/FormScroll';
-import { useApp } from '@/store';
 import { Badge, Card, IconTile, List, Section, Text, colors, space } from '@/ui';
 import { ApplySection } from './ApplySection';
 import { sdaTone } from './eligibility';
@@ -23,8 +23,10 @@ function LockedCard() {
 }
 
 export default function TentangScreen() {
-  const { user } = useApp();
+  const user = useAuthStore((state) => state.user);
+  const metaQuery = useMetaQuery();
   if (!user) return null;
+  const sdaRoles = metaQuery.data?.sdaRoles ?? [];
 
   return (
     <FormScroll>
@@ -34,14 +36,20 @@ export default function TentangScreen() {
 
       <Section title="Peran Pelayanan">
         <Card>
-          <List>
-            {sdaRoles.map((r) => (
-              <View key={r.id} style={{ gap: space.xs, paddingVertical: space.md }}>
-                <Badge label={r.name} tone={sdaTone[r.color]} />
-                <Text variant="callout" color={colors.textSecondary}>{r.desc}</Text>
-              </View>
-            ))}
-          </List>
+          {sdaRoles.length === 0 ? (
+            <Text variant="callout" color={colors.textTertiary}>
+              {metaQuery.isLoading ? 'Memuat peran pelayanan...' : 'Belum ada data peran pelayanan.'}
+            </Text>
+          ) : (
+            <List>
+              {sdaRoles.map((r) => (
+                <View key={r.id} style={{ gap: space.xs, paddingVertical: space.md }}>
+                  <Badge label={r.name} tone={sdaTone[r.color]} />
+                  <Text variant="callout" color={colors.textSecondary}>{r.desc}</Text>
+                </View>
+              ))}
+            </List>
+          )}
         </Card>
       </Section>
 

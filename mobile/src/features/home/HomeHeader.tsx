@@ -3,8 +3,16 @@ import { View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Bell, LogOut } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAnnouncementsQuery } from '@/application/announcement/queries';
+import { useAuthStore } from '@/application/auth/authStore';
+import { useLogout } from '@/application/auth/useAuth';
+import { useCareGroupDetailsQuery } from '@/application/care-group/queries';
+import { useEventsQuery } from '@/application/event/queries';
+import { useRenunganListQuery } from '@/application/renungan/queries';
+import { useServiceApplicationsQuery } from '@/application/service-application/queries';
+import { useMyTransfersQuery, useTransfersQuery } from '@/application/transfer/queries';
+import { usePendingRegistrationsQuery } from '@/application/user/queries';
 import type { AppHref } from '@/domain/types';
-import { useApp } from '@/store';
 import { DEMO_HOUR, TODAY, buildNotifications, formatLongDate, greetingForHour, greetingName } from '@/domain/logic';
 import { Button, CountDot, IconButton, ListRow, List, PressableScale, Sheet, Text, glass, heroGradient, palette, radius, shadow, space, tones, colors, fonts } from '@/ui';
 import { go } from './navigation';
@@ -23,13 +31,50 @@ type Props = {
 
 function HomeHeaderBase({ streak = null, streakDetail = '' }: Props) {
   const insets = useSafeAreaInsets();
-  const { user, logout, careGroups, renunganList, bibleReadingCheckins, serviceApplications, pendingRegistrations, transferRequests, events } = useApp();
+  const user = useAuthStore((state) => state.user);
+  const logout = useLogout();
+  const { data: careGroups = [] } = useCareGroupDetailsQuery();
+  const { data: renunganList = [] } = useRenunganListQuery();
+  const { data: serviceApplications = [] } = useServiceApplicationsQuery();
+  const { data: events = [] } = useEventsQuery();
+  const { data: announcements = [] } = useAnnouncementsQuery();
+  const { data: pendingRegistrations = [] } = usePendingRegistrationsQuery();
+  const { data: transferRequests = [] } = useTransfersQuery(undefined, {
+    enabled: user?.role === 'admin' || user?.role === 'super_admin',
+  });
+  const { data: myTransferRequests = [] } = useMyTransfersQuery({ enabled: user?.role === 'jemaat' });
   const [sheet, setSheet] = useState<SheetKind>(null);
 
-  const notifications = useMemo(
-    () => (user ? buildNotifications({ careGroups, renunganList, bibleReadingCheckins, serviceApplications, pendingRegistrations, transferRequests, events }, user) : []),
-    [user, careGroups, renunganList, bibleReadingCheckins, serviceApplications, pendingRegistrations, transferRequests, events],
-  );
+  const notifications = useMemo(() => {
+    if (!user) return [];
+    const role = user.role;
+    const bibleReadingCheckins = renunganList
+      .filter((item) => item.read)
+      .map((item) => ({ id: `read-${item.id}`, userId: user.id, date: item.date }));
+    return buildNotifications(
+      {
+        careGroups,
+        renunganList,
+        bibleReadingCheckins,
+        serviceApplications,
+        pendingRegistrations,
+        transferRequests: role === 'jemaat' ? myTransferRequests : transferRequests,
+        events,
+        announcements,
+      },
+      user,
+    );
+  }, [
+    user,
+    careGroups,
+    renunganList,
+    serviceApplications,
+    pendingRegistrations,
+    transferRequests,
+    myTransferRequests,
+    events,
+    announcements,
+  ]);
   if (!user) return null;
 
   const close = () => setSheet(null);
@@ -115,7 +160,7 @@ function HomeHeaderBase({ streak = null, streakDetail = '' }: Props) {
         </Text>
         <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.sm }}>
           <Button label="Batal" variant="secondary" onPress={close} style={{ flex: 1 }} block />
-          <Button label="Keluar" icon={LogOut} onPress={() => { close(); logout(); }} style={{ flex: 1 }} block />
+          <Button label="Keluar" icon={LogOut} onPress={() => { close(); void logout(); }} style={{ flex: 1 }} block />
         </View>
       </Sheet>
     </>

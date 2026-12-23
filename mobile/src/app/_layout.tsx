@@ -13,9 +13,29 @@ import {
   PlusJakartaSans_700Bold,
   PlusJakartaSans_800ExtraBold,
 } from '@expo-google-fonts/plus-jakarta-sans';
-import { AppProvider, useApp } from '@/store';
+import { useAuthStore } from '@/application/auth/authStore';
+import { AppServicesProvider } from '@/application/services/AppServicesProvider';
+import { useUiStore } from '@/application/ui/uiStore';
+import { authRepository } from '@/infrastructure/repositories/AuthRepositoryImpl';
+import { announcementRepository } from '@/infrastructure/repositories/AnnouncementRepositoryImpl';
+import { careGroupRepository } from '@/infrastructure/repositories/CareGroupRepositoryImpl';
+import { eventRepository } from '@/infrastructure/repositories/EventRepositoryImpl';
+import { materiRepository } from '@/infrastructure/repositories/MateriRepositoryImpl';
+import { pelayananRepository } from '@/infrastructure/repositories/PelayananRepositoryImpl';
+import { prayerRepository } from '@/infrastructure/repositories/PrayerRepositoryImpl';
+import { renunganRepository } from '@/infrastructure/repositories/RenunganRepositoryImpl';
+import { serviceApplicationRepository } from '@/infrastructure/repositories/ServiceApplicationRepositoryImpl';
+import { transferRepository } from '@/infrastructure/repositories/TransferRepositoryImpl';
+import { userRepository } from '@/infrastructure/repositories/UserRepositoryImpl';
+import { remoteSyncService } from '@/infrastructure/sync/remoteSyncService';
+import { meRepository } from '@/infrastructure/repositories/MeRepositoryImpl';
+import { metaRepository } from '@/infrastructure/repositories/MetaRepositoryImpl';
+import { authSessionStorage } from '@/infrastructure/storage/authSessionStorage';
+import { AuthProvider } from '@/presentation/providers/AuthProvider';
+import { QueryProvider } from '@/presentation/providers/QueryProvider';
+import { SyncProvider } from '@/presentation/providers/SyncProvider';
 import { ErrorFallback } from '@/features/shared/ErrorFallback';
-import { STARTUP } from '@/platform/config';
+import { STARTUP } from '@/infrastructure/config/appConfig';
 import { log } from '@/platform/log';
 import { useOnline } from '@/platform/network';
 import { FontScaleProvider, OfflineBanner, PrivacyShield, Text, colors, space } from '@/ui';
@@ -55,7 +75,11 @@ function BelowBanner({ children }: { children: ReactNode }) {
 }
 
 function RootNavigator() {
-  const { user, hydrated, fontScale } = useApp();
+  const { user, hydrated: authHydrated } = useAuthStore();
+  const fontScale = useUiStore((state) => state.fontScale);
+  useEffect(() => {
+    void useUiStore.getState().hydrateFontScale();
+  }, []);
   const [fontsLoaded, fontError] = useFonts({
     PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
@@ -66,7 +90,7 @@ function RootNavigator() {
   const timedOut = useElapsed(STARTUP.SPLASH_TIMEOUT_MS);
   // A font failure (or a font that never arrives) falls back to system fonts instead of blocking.
   const fontsSettled = fontsLoaded || !!fontError || timedOut;
-  const ready = hydrated && fontsSettled;
+  const ready = authHydrated && fontsSettled;
   // The splash always goes away: when ready, or at the timeout (then we show StillLoading below).
   const hideSplash = ready || timedOut;
 
@@ -107,9 +131,33 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <AppProvider>
-          <RootNavigator />
-        </AppProvider>
+        <QueryProvider>
+          <AppServicesProvider
+            services={{
+              authRepository,
+              sessionStore: authSessionStorage,
+              metaRepository,
+              careGroupRepository,
+              meRepository,
+              eventRepository,
+              announcementRepository,
+              materiRepository,
+              renunganRepository,
+              prayerRepository,
+              transferRepository,
+              serviceApplicationRepository,
+              pelayananRepository,
+              userRepository,
+              syncService: remoteSyncService,
+            }}
+          >
+            <AuthProvider>
+              <SyncProvider>
+                <RootNavigator />
+              </SyncProvider>
+            </AuthProvider>
+          </AppServicesProvider>
+        </QueryProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

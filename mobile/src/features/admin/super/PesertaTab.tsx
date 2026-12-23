@@ -1,8 +1,9 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { SectionList, View } from 'react-native';
+import { useCareGroupDetailsQuery } from '@/application/care-group/queries';
+import { useMoveMemberMutation } from '@/application/care-group/mutations';
 import { Card, colors, Notice, radius, SelectField, space, Text, useScreenContentStyle, type Option } from '@/ui';
 import type { CareGroup, Member } from '@/domain/types';
-import { useApp } from '@/store';
 import { AddMemberForm } from '../components/AddMemberForm';
 import { MemberDetailRow } from '../components/MemberDetailRow';
 import { MemberDetailSheet } from '../components/MemberDetailSheet';
@@ -17,9 +18,11 @@ interface GroupSection { group: CareGroup; title: string; data: Member[] }
  * list header because this tab owns the screen's scrolling.
  */
 export function PesertaTab({ header }: { header: ReactNode }) {
-  const { careGroups, moveMember } = useApp();
+  const { data: careGroups = [] } = useCareGroupDetailsQuery();
+  const moveMember = useMoveMemberMutation();
   const [selection, setSelection] = useState<Selection | null>(null);
   const [moved, setMoved] = useState<string | null>(null);
+  const [error, setError] = useState('');
   const contentStyle = useScreenContentStyle();
 
   const totalMembers = useMemo(() => careGroups.reduce((sum, g) => sum + g.members.length, 0), [careGroups]);
@@ -34,12 +37,21 @@ export function PesertaTab({ header }: { header: ReactNode }) {
     [careGroups, selection?.groupId],
   );
 
-  function handleMove(toGroupId: string) {
-    if (!selection || !selected || !toGroupId) return;
+  async function handleMove(toGroupId: string) {
+    if (!selection || !selected || !toGroupId || moveMember.isPending) return;
+    setError('');
     const target = careGroups.find((g) => g.id === toGroupId);
-    moveMember(selection.memberId, selection.groupId, toGroupId);
-    setMoved(`${selected.name} dipindahkan ke ${target?.name ?? 'komsel lain'}.`);
-    setSelection(null);
+    try {
+      await moveMember.mutateAsync({
+        groupId: selection.groupId,
+        memberId: selection.memberId,
+        toGroupId,
+      });
+      setMoved(`${selected.name} dipindahkan ke ${target?.name ?? 'komsel lain'}.`);
+      setSelection(null);
+    } catch (err) {
+      setError(err instanceof Error && err.message.trim() ? err.message : 'Anggota gagal dipindahkan.');
+    }
   }
 
   const renderItem = useCallback(
@@ -53,7 +65,7 @@ export function PesertaTab({ header }: { header: ReactNode }) {
           borderBottomLeftRadius: last ? radius.lg : 0, borderBottomRightRadius: last ? radius.lg : 0,
           borderTopWidth: first ? 0 : 1, borderTopColor: colors.separator,
         }}>
-          <MemberDetailRow member={item} onPress={() => { setMoved(null); setSelection({ groupId: section.group.id, memberId: item.id }); }} />
+          <MemberDetailRow member={item} onPress={() => { setMoved(null); setError(''); setSelection({ groupId: section.group.id, memberId: item.id }); }} />
         </View>
       );
     },
@@ -83,6 +95,7 @@ export function PesertaTab({ header }: { header: ReactNode }) {
             <AddMemberForm title="Tambah Peserta ke Care Group" groups={careGroups} />
             <Text variant="footnote" color={colors.textTertiary}>Sentuh nama untuk melihat data kontak & memindahkan komsel.</Text>
             {moved ? <Notice kind="success" text={moved} /> : null}
+            {error ? <Notice kind="error" text={error} /> : null}
           </View>
         }
         style={{ flex: 1, backgroundColor: colors.bg }}
@@ -100,7 +113,7 @@ export function PesertaTab({ header }: { header: ReactNode }) {
           value=""
           placeholder="Pindahkan ke komsel lain..."
           options={targets}
-          onChange={handleMove}
+          onChange={(id) => void handleMove(id)}
           sheetTitle="Pindahkan ke komsel lain"
         />
         <Text variant="footnote" color={colors.textTertiary}>Anggota langsung dipindahkan setelah komsel tujuan dipilih.</Text>

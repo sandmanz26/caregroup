@@ -1,15 +1,27 @@
-import { useMemo } from 'react';
 import { View } from 'react-native';
-import { Card, space, Text } from '@/ui';
+import { useCareGroupStatisticsQuery } from '@/application/care-group/queries';
+import { Card, colors, space, Text } from '@/ui';
 import type { CareGroup } from '@/domain/types';
 import { CoverageCards } from '../components/CoverageCards';
 import { Stack } from '../components/FormCard';
 import { StatTile } from '../components/StatTile';
-import { useStatistik } from '../components/useStatistik';
 
 export function StatistikTab({ group }: { group: CareGroup }) {
-  const groups = useMemo(() => [group], [group]);
-  const summary = useStatistik(groups);
+  const { data: summary, isLoading, isError } = useCareGroupStatisticsQuery();
+  if (isLoading) {
+    return (
+      <Stack>
+        <Card><Text variant="callout" color={colors.textSecondary}>Memuat statistik...</Text></Card>
+      </Stack>
+    );
+  }
+  if (isError || !summary) {
+    return (
+      <Stack>
+        <Card><Text variant="callout" color={colors.textSecondary}>Gagal memuat statistik. Coba lagi nanti.</Text></Card>
+      </Stack>
+    );
+  }
   return (
     <Stack>
       <Card style={{ gap: space.md }}>

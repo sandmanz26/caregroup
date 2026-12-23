@@ -211,7 +211,7 @@ export type GrowthDates = Partial<Record<MilestoneId, DateString | null>>
 export interface OtherTraining {
   id: string
   name: string
-  date: DateString
+  date: DateString | null
 }
 
 export type FaithfulJourneyId = 'rooted' | 'branching' | 'growing' | 'fruitful'
@@ -256,6 +256,16 @@ export interface TierCoverage {
   counts: Record<string, number>
 }
 
+export interface StatistikSummary {
+  totalMembers: number
+  avgAttendancePct: number | null
+  perGroupAttendance: { id: string; name: string; pct: number | null }[]
+  bertumbuh: TierCoverage
+  beranting: TierCoverage
+  berakar: TierCoverage
+  membersWithAccount: number
+}
+
 // ---------------------------------------------------------------------------
 // Activities
 // ---------------------------------------------------------------------------
@@ -287,7 +297,7 @@ export interface Announcement {
   date: DateString
   title: string
   body: string
-  images: { id: string; caption: string }[]
+  images: { id: string; caption: string; url?: string }[]
 }
 
 export type PrayerCategory = 'Kesehatan' | 'Keluarga' | 'Pekerjaan' | 'Syukur' | 'Lainnya'
@@ -303,6 +313,8 @@ export interface Prayer {
   careGroupId?: string | null
   /** True when the author asked not to be named; `name` is then always 'Anonim'. Absent = legacy entry (see migration). */
   isAnonymous?: boolean
+  /** Server-derived per-account state (present on API responses). */
+  prayedByMe?: boolean
 }
 
 export interface Invitation {
@@ -398,12 +410,15 @@ export interface Renungan {
   title: string
   verse: string
   verseText: string
-  image: { caption: string }
+  image: { caption: string; url?: string | null }
   text: string[]
   audioLabel: string
   prayerGuide: string
   likes: number
   comments: Comment[]
+  /** Server-derived per-user state (present on API responses). */
+  likedByMe?: boolean
+  read?: boolean
 }
 
 /** One day of Bible reading by one account (keyed by account id, not member id). */

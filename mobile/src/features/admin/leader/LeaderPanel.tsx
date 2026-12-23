@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
+import { useAuthStore } from '@/application/auth/authStore';
+import { useCareGroupDetailQuery } from '@/application/care-group/queries';
+import { useServiceApplicationsQuery } from '@/application/service-application/queries';
 import { EmptyState, Screen } from '@/ui';
-import { useApp } from '@/store';
 import { PanelShell } from '../components/PanelShell';
 import { useTabParam } from '../hooks/useTabParam';
 import { JadwalKhususTab } from './JadwalKhususTab';
@@ -28,17 +30,37 @@ const TAB_IDS = TABS.map((t) => t.value);
 
 /** Ketua Komsel panel — manages the signed-in leader's own Care Group. */
 export function LeaderPanel() {
-  const { myCareGroup, serviceApplications } = useApp();
+  const user = useAuthStore((state) => state.user);
+  const detailQuery = useCareGroupDetailQuery(user?.careGroupId);
+  const applicationsQuery = useServiceApplicationsQuery();
   const [tab, setTab] = useTabParam<LeaderTab>(TAB_IDS, 'peserta');
+
+  const myCareGroup = detailQuery.data ?? null;
   const pendingCount = useMemo(
-    () => serviceApplications.filter((a) => a.careGroupId === myCareGroup?.id && !a.reviewed).length,
-    [serviceApplications, myCareGroup?.id],
+    () => (applicationsQuery.data ?? []).filter((a) => a.careGroupId === myCareGroup?.id && !a.reviewed).length,
+    [applicationsQuery.data, myCareGroup?.id],
   );
 
-  if (!myCareGroup) {
+  if (!user?.careGroupId) {
     return (
       <Screen overline="Ketua Komsel" title="Panel Komsel">
         <EmptyState title="Belum terhubung ke Care Group" body="Hubungi Super Admin untuk ditetapkan sebagai ketua komsel." />
+      </Screen>
+    );
+  }
+
+  if (detailQuery.isLoading) {
+    return (
+      <Screen overline="Ketua Komsel" title="Panel Komsel">
+        <EmptyState title="Memuat Panel Komsel" body="Sedang mengambil data Care Group." />
+      </Screen>
+    );
+  }
+
+  if (detailQuery.isError || !myCareGroup) {
+    return (
+      <Screen overline="Ketua Komsel" title="Panel Komsel">
+        <EmptyState title="Gagal memuat Care Group" body="Coba lagi beberapa saat lagi." />
       </Screen>
     );
   }

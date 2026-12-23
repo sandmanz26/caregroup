@@ -1,9 +1,14 @@
 import { useMemo } from 'react';
 import { View } from 'react-native';
 import { BookOpenText, CalendarDays, ChevronRight, CircleUser, HeartHandshake, Info, Settings, ShieldCheck, Users } from 'lucide-react-native';
+import { useAuthStore } from '@/application/auth/authStore';
+import { useCareGroupsQuery } from '@/application/care-group/queries';
+import { useEventsQuery } from '@/application/event/queries';
+import { usePelayananRecapQuery } from '@/application/pelayanan/queries';
+import { useTransfersQuery } from '@/application/transfer/queries';
+import { usePendingRegistrationsQuery } from '@/application/user/queries';
 import type { AppHref } from '@/domain/types';
-import { useApp } from '@/store';
-import { TODAY, computeServiceRecap } from '@/domain/logic';
+import { TODAY } from '@/domain/logic';
 import { Badge, Card, List, PressableScale, Text, colors, space, IconTile } from '@/ui';
 import { AnnouncementsCard, ServiceJourneyCard, TemuFirmanCard } from './cards';
 import { go } from './navigation';
@@ -28,10 +33,13 @@ function StatTile({ value, label }: { value: number; label: string }) {
 }
 
 export function SuperAdminHome() {
-  const { careGroups, events, pelayananCheckins, transferRequests, pendingRegistrations } = useApp();
-  const totalMembers = useMemo(() => careGroups.reduce((sum, g) => sum + g.members.length, 0), [careGroups]);
+  const { data: careGroups = [] } = useCareGroupsQuery();
+  const { data: events = [] } = useEventsQuery();
+  const { data: recap = [] } = usePelayananRecapQuery();
+  const { data: transferRequests = [] } = useTransfersQuery();
+  const { data: pendingRegistrations = [] } = usePendingRegistrationsQuery();
+  const totalMembers = useMemo(() => careGroups.reduce((sum, g) => sum + g.memberCount, 0), [careGroups]);
   const upcoming = useMemo(() => events.filter((e) => e.date >= TODAY).length, [events]);
-  const recap = useMemo(() => computeServiceRecap(pelayananCheckins), [pelayananCheckins]);
   const waiting = useMemo(() => transferRequests.filter((r) => r.status === 'menunggu').length, [transferRequests]);
 
   const items = useMemo<ShortcutItem[]>(() => [
@@ -89,7 +97,7 @@ export function SuperAdminHome() {
                 <Text variant="bodyStrong">{g.name}</Text>
                 <Text variant="footnote" color={colors.textTertiary}>Ketua: {g.leaderName}</Text>
               </View>
-              <Badge label={`${g.members.length} orang`} />
+              <Badge label={`${g.memberCount} orang`} />
             </View>
           ))}
         </List>
@@ -100,7 +108,7 @@ export function SuperAdminHome() {
 }
 
 export function CoachHome() {
-  const { myCoachedGroups } = useApp();
+  const { data: myCoachedGroups = [] } = useCareGroupsQuery();
   const items = useMemo<ShortcutItem[]>(() => [
     nav('Panel Pembinaan', ShieldCheck, 'purple', '/admin'),
     nav('Care Group', Users, 'blue', '/komsel'),
@@ -128,7 +136,7 @@ export function CoachHome() {
 }
 
 export function MemberWithoutGroupHome() {
-  const { user } = useApp();
+  const user = useAuthStore((state) => state.user);
   const items = useMemo<ShortcutItem[]>(() => [
     nav('Temu Firman', BookOpenText, 'green', '/temu-firman'),
     nav('Tentang SDA', Info, 'magenta', '/tentang'),

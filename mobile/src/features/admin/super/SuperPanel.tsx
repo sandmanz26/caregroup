@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
-import { useApp } from '@/store';
+import { useServiceApplicationsQuery } from '@/application/service-application/queries';
+import { useTransfersQuery } from '@/application/transfer/queries';
+import { usePendingRegistrationsQuery } from '@/application/user/queries';
 import { PanelHeader, PanelShell } from '../components/PanelShell';
 import { useTabParam } from '../hooks/useTabParam';
 import { CoachingTab } from './CoachingTab';
@@ -27,7 +29,9 @@ const TABS: { value: SuperTab; label: string }[] = [
 const TAB_IDS = TABS.map((t) => t.value);
 
 export function SuperPanel() {
-  const { serviceApplications, pendingRegistrations, transferRequests } = useApp();
+  const { data: serviceApplications = [] } = useServiceApplicationsQuery();
+  const { data: transferRequests = [] } = useTransfersQuery();
+  const { data: pendingRegistrations = [] } = usePendingRegistrationsQuery();
   const [tab, setTab] = useTabParam<SuperTab>(TAB_IDS, 'renungan');
   const counts = useMemo(
     () => ({

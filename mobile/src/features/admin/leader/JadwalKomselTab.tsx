@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Pencil, Plus } from 'lucide-react-native';
+import { useAddMeetingMutation } from '@/application/care-group/mutations';
 import { Badge, Button, Card, colors, Notice, space, Text, TextField } from '@/ui';
 import { formatLongDate, isPastMeeting } from '@/domain/logic';
 import type { CareGroup, Meeting } from '@/domain/types';
-import { useApp } from '@/store';
 import { DateSelectField } from '../components/DateSelectField';
 import { FormCard, Stack } from '../components/FormCard';
 import { useFormState } from '../hooks/useFormState';
@@ -14,24 +14,37 @@ import { EditMeetingSheet } from './EditMeetingSheet';
 const INITIAL = { date: '', topic: '', description: '' };
 
 export function JadwalKomselTab({ group }: { group: CareGroup }) {
-  const { addMeetingToGroup } = useApp();
+  const addMeeting = useAddMeetingMutation();
   const { values, set, reset } = useFormState(INITIAL);
   const [submitted, setSubmitted] = useState(false);
   const [added, setAdded] = useState(false);
+  const [error, setError] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const errors = { date: required(values.date, 'Pilih tanggal.'), topic: required(values.topic, 'Topik wajib diisi.') };
   const meetings = useMemo(() => [...group.meetings].reverse(), [group.meetings]);
   const editing: Meeting | null = group.meetings.find((m) => m.id === editingId) ?? null;
 
-  function handleSubmit() {
+  async function handleSubmit() {
     setSubmitted(true);
     setAdded(false);
+    setError('');
     if (hasErrors(errors)) return;
-    addMeetingToGroup(group.id, { date: values.date, topic: values.topic.trim(), description: values.description.trim() });
-    reset();
-    setSubmitted(false);
-    setAdded(true);
+    try {
+      await addMeeting.mutateAsync({
+        groupId: group.id,
+        input: {
+          date: values.date,
+          topic: values.topic.trim(),
+          description: values.description.trim() || null,
+        },
+      });
+      reset();
+      setSubmitted(false);
+      setAdded(true);
+    } catch (err) {
+      setError(err instanceof Error && err.message.trim() ? err.message : 'Jadwal gagal ditambahkan.');
+    }
   }
 
   return (
@@ -43,7 +56,8 @@ export function JadwalKomselTab({ group }: { group: CareGroup }) {
         <Text variant="footnote" color={colors.textTertiary}>
           Jam & lokasi otomatis memakai jadwal rutin komsel: {group.meetingTime}, {group.meetingLocation}.
         </Text>
-        <Button label="Tambah Jadwal" icon={Plus} block onPress={handleSubmit} />
+        {error ? <Notice kind="error" text={error} /> : null}
+        <Button label="Tambah Jadwal" icon={Plus} block loading={addMeeting.isPending} onPress={() => void handleSubmit()} />
         {added ? <Notice kind="success" text="Jadwal ditambahkan." /> : null}
       </FormCard>
 

@@ -1,22 +1,32 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
+import { usePelayananRecapQuery } from '@/application/pelayanan/queries';
 import { Card, colors, EmptyState, List, SelectField, space, Text, type Option } from '@/ui';
-import { computeServiceRecap } from '@/domain/logic';
-import { useApp } from '@/store';
 import { Stack } from '../components/FormCard';
 import { StatTile } from '../components/StatTile';
 import { RekapRoleRow } from './RekapRoleRow';
 
 /** Rekapitulasi pelayanan: who serves in each bidang and how many distinct people. */
 export function RekapTab() {
-  const { pelayananCheckins } = useApp();
+  const { data: recap = [], isLoading, isError } = usePelayananRecapQuery();
   const [filter, setFilter] = useState('');
-  const recap = useMemo(() => computeServiceRecap(pelayananCheckins), [pelayananCheckins]);
   const rows = useMemo(() => (filter ? recap.filter((r) => r.roleName === filter) : recap), [recap, filter]);
-  const servingPeople = useMemo(() => new Set(pelayananCheckins.map((c) => c.memberId)).size, [pelayananCheckins]);
+  const servingPeople = useMemo(
+    () => new Set(recap.flatMap((r) => r.members.map((m) => m.memberId ?? m.name))).size,
+    [recap],
+  );
   const maxCount = useMemo(() => Math.max(1, ...recap.map((r) => r.memberCount)), [recap]);
-  const filterOptions = useMemo<Option[]>(() => [{ value: '', label: 'Semua bidang' }, ...recap.map((r) => ({ value: r.roleName, label: r.roleName }))], [recap]);
+  const filterOptions = useMemo<Option[]>(
+    () => [{ value: '', label: 'Semua bidang' }, ...recap.map((r) => ({ value: r.roleName, label: r.roleName }))],
+    [recap],
+  );
 
+  if (isLoading) {
+    return <EmptyState title="Memuat rekap" body="Sedang mengambil rekap pelayanan." />;
+  }
+  if (isError) {
+    return <EmptyState title="Gagal memuat rekap" body="Coba lagi beberapa saat lagi." />;
+  }
   if (recap.length === 0) {
     return <EmptyState title="Belum ada presensi pelayanan" body="Rekap muncul setelah member mengisi Presensi Pelayanan." />;
   }

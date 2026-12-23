@@ -1,9 +1,10 @@
 import { memo, useCallback, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Image, type ImageSource } from 'expo-image';
-import { useApp } from '@/store';
-import { computeJourneyProgress, windowLabel } from '@/domain/logic';
-import { cgGrowthTiers, faithfulJourneys, invitationTiers, readingTiers, roleProgressionStages } from '@/domain/data/seed';
+import { useMyJourneyQuery } from '@/application/me/queries';
+import { useMetaQuery } from '@/application/meta/queries';
+import type { AppMeta } from '@/domain/entities/meta';
+import { windowLabel } from '@/domain/logic';
 import type { FaithfulJourney, FaithfulJourneyId, JourneyProgress, Tier, TierColor, TierStats } from '@/domain/types';
 import { Badge, PressableScale, ProgressBar, Sheet, Text, colors, radius, shadow, space, tones, type Tone } from '@/ui';
 
@@ -16,8 +17,14 @@ const IMAGES: Record<FaithfulJourneyId, ImageSource> = {
 
 const JOURNEY_TONE: Record<FaithfulJourneyId, Tone> = { rooted: 'green', branching: 'blue', growing: 'orange', fruitful: 'red' };
 const UNIT = { rooted: 'hari', branching: 'orang', growing: 'kali hadir' } as const;
-const TIERS: Record<'rooted' | 'branching' | 'growing', readonly Tier[]> = { rooted: readingTiers, branching: invitationTiers, growing: cgGrowthTiers };
 const TIER_TONE: Record<TierColor, Tone> = { hijau: 'green', kuning: 'orange', merah: 'red', coklat: 'coklat' };
+
+function journeyTiers(meta: AppMeta, id: FaithfulJourneyId): readonly Tier[] | null {
+  if (id === 'rooted') return meta.readingTiers;
+  if (id === 'branching') return meta.invitationTiers;
+  if (id === 'growing') return meta.cgGrowthTiers;
+  return null;
+}
 
 const CARD_WIDTH = 156;
 const CARD_GAP = space.md;
@@ -56,10 +63,10 @@ function TierLadder({ tiers, stats, unit }: { tiers: readonly Tier[]; stats: Tie
   );
 }
 
-function RoleLadder({ stageIndex }: { stageIndex: number }) {
+function RoleLadder({ stageIndex, stages }: { stageIndex: number; stages: AppMeta['roleProgressionStages'] }) {
   return (
     <View style={{ gap: space.xs }}>
-      {roleProgressionStages.map((s, i) => (
+      {stages.map((s, i) => (
         <LadderRow
           key={s.id}
           label={s.label}
@@ -75,7 +82,8 @@ function RoleLadder({ stageIndex }: { stageIndex: number }) {
   );
 }
 
-function JourneyDetail({ journey, progress }: { journey: FaithfulJourney; progress: JourneyProgress }) {
+function JourneyDetail({ journey, progress, meta }: { journey: FaithfulJourney; progress: JourneyProgress; meta: AppMeta }) {
+  const tiers = journeyTiers(meta, journey.id);
   return (
     <View style={{ gap: space.lg }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
@@ -89,10 +97,14 @@ function JourneyDetail({ journey, progress }: { journey: FaithfulJourney; progre
       <Text variant="callout" color={colors.textSecondary}>{journey.source}</Text>
       <View style={{ gap: space.sm }}>
         <Text variant="overline" color={colors.textTertiary} accessibilityRole="header">Tangga perjalanan</Text>
-        {journey.id === 'fruitful' ? (
-          <RoleLadder stageIndex={progress.fruitful.stageIndex} />
+        {journey.id === 'fruitful' || !tiers ? (
+          <RoleLadder stageIndex={progress.fruitful.stageIndex} stages={meta.roleProgressionStages} />
         ) : (
-          <TierLadder tiers={TIERS[journey.id]} stats={progress[journey.id].stats} unit={UNIT[journey.id]} />
+          <TierLadder
+            tiers={tiers}
+            stats={progress[journey.id].stats}
+            unit={UNIT[journey.id as 'rooted' | 'branching' | 'growing']}
+          />
         )}
       </View>
     </View>
@@ -120,17 +132,25 @@ const JourneyCard = memo(function JourneyCard({ journey, pct, meta, onPress }: {
   );
 });
 
-/** Four illustrated journey cards (snap carousel). Tapping one opens the explanation + ladder. Reads the user from useApp. */
+/** Four illustrated journey cards (snap carousel). Tapping one opens the explanation + ladder. */
 export function FaithfulJourneyCarousel() {
-  const { user, careGroups, bibleReadingCheckins, invitations } = useApp();
+  const journeyQuery = useMyJourneyQuery();
+  const metaQuery = useMetaQuery();
   const [openId, setOpenId] = useState<FaithfulJourneyId | null>(null);
-  const progress = useMemo(
-    () => (user ? computeJourneyProgress({ careGroups, bibleReadingCheckins, invitations }, user) : null),
-    [user, careGroups, bibleReadingCheckins, invitations],
-  );
+  const progress = journeyQuery.data ?? null;
+  const meta = metaQuery.data ?? null;
   const close = useCallback(() => setOpenId(null), []);
-  const open = faithfulJourneys.find((j) => j.id === openId) ?? null;
-  if (!progress) return null;
+  const open = meta?.faithfulJourneys.find((j) => j.id === openId) ?? null;
+  const cardMetrics = useMemo(() => {
+    if (!progress) return null;
+    return {
+      rooted: { pct: progress.rooted.pct, meta: progress.rooted.meta },
+      branching: { pct: progress.branching.pct, meta: progress.branching.meta },
+      growing: { pct: progress.growing.pct, meta: progress.growing.meta },
+      fruitful: { pct: progress.fruitful.pct, meta: progress.fruitful.meta },
+    };
+  }, [progress]);
+  if (!progress || !meta || !cardMetrics) return null;
 
   return (
     <>
@@ -143,12 +163,12 @@ export function FaithfulJourneyCarousel() {
         style={{ marginHorizontal: -space.lg, overflow: 'visible' }}
         contentContainerStyle={{ paddingHorizontal: space.lg, paddingVertical: space.sm, gap: CARD_GAP }}
       >
-        {faithfulJourneys.map((j) => (
-          <JourneyCard key={j.id} journey={j} pct={progress[j.id].pct} meta={progress[j.id].meta} onPress={setOpenId} />
+        {meta.faithfulJourneys.map((j) => (
+          <JourneyCard key={j.id} journey={j} pct={cardMetrics[j.id].pct} meta={cardMetrics[j.id].meta} onPress={setOpenId} />
         ))}
       </ScrollView>
       <Sheet visible={!!open} onClose={close} title={open ? `${open.emoji} ${open.name}` : ''}>
-        {open ? <JourneyDetail journey={open} progress={progress} /> : null}
+        {open ? <JourneyDetail journey={open} progress={progress} meta={meta} /> : null}
       </Sheet>
     </>
   );

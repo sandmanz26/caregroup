@@ -1,13 +1,15 @@
 import { memo } from 'react';
 import { ScrollView } from 'react-native';
-import { useApp } from '@/store';
+import { useAuthStore } from '@/application/auth/authStore';
+import { useCareGroupDetailQuery } from '@/application/care-group/queries';
 import { formatShortDate } from '@/domain/logic';
 import { Card, space } from '@/ui';
 import { CardTitle } from '../parts';
 import { PhotoPlaceholder } from './PhotoPlaceholder';
 
 export const RecentActivityCard = memo(function RecentActivityCard() {
-  const { myCareGroup } = useApp();
+  const user = useAuthStore((state) => state.user);
+  const { data: myCareGroup } = useCareGroupDetailQuery(user?.careGroupId);
   const photos = myCareGroup?.activityPhotos ?? [];
   if (photos.length === 0) return null;
   return (

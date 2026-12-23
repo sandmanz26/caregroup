@@ -2,8 +2,8 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { View, TextInput } from 'react-native';
 import { router } from 'expo-router';
 import { CheckCircle2 } from 'lucide-react-native';
+import { useRegisterMutation } from '@/application/auth/useAuth';
 import { phoneError } from '@/domain/validation';
-import { useApp } from '@/store';
 import { Button, Card, IconTile, Notice, Text, TextField, colors, space } from '@/ui';
 import { AuthLink, AuthShell } from './AuthShell';
 
@@ -26,7 +26,7 @@ function SuccessCard() {
 }
 
 export default function RegisterScreen() {
-  const { registerUser } = useApp();
+  const registerMutation = useRegisterMutation();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [error, setError] = useState('');
@@ -34,17 +34,21 @@ export default function RegisterScreen() {
   const [phoneTouched, setPhoneTouched] = useState(false);
   const phoneRef = useRef<ComponentRef<typeof TextInput>>(null);
 
-  const canSubmit = name.trim().length > 0 && phone.trim().length > 0;
+  const busy = registerMutation.isPending;
+  const canSubmit = name.trim().length > 0 && phone.trim().length > 0 && !busy;
   const phoneProblem = phoneTouched ? phoneError(phone) : null;
 
-  function submit() {
+  async function submit() {
     if (!canSubmit) return;
     setError('');
     setPhoneTouched(true);
     if (phoneError(phone)) return;
-    const result = registerUser({ name: name.trim(), phone: phone.trim() });
-    if (result.ok) setSubmitted(true);
-    else setError(result.error);
+    try {
+      await registerMutation.mutateAsync({ name: name.trim(), phone: phone.trim() });
+      setSubmitted(true);
+    } catch (err) {
+      setError(err instanceof Error && err.message.trim() ? err.message : 'Pendaftaran gagal. Coba lagi.');
+    }
   }
 
   return (
@@ -77,7 +81,7 @@ export default function RegisterScreen() {
             onBlur={() => setPhoneTouched(phone.trim().length > 0)}
             error={phoneProblem}
             returnKeyType="done"
-            onSubmitEditing={submit}
+            onSubmitEditing={() => void submit()}
             placeholder="0812-3456-7890"
             keyboardType="phone-pad"
             autoComplete="tel"
@@ -85,7 +89,7 @@ export default function RegisterScreen() {
             autoCorrect={false}
           />
           {error ? <Notice kind="error" text={error} /> : null}
-          <Button label="Daftar" onPress={submit} disabled={!canSubmit} block />
+          <Button label="Daftar" onPress={() => void submit()} disabled={!canSubmit} loading={busy} block />
           <AuthLink prefix="Sudah punya akun?" label="Masuk" onPress={goToLogin} />
         </Card>
       )}

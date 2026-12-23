@@ -1,9 +1,10 @@
 import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 import { Newspaper, Phone } from 'lucide-react-native';
-import { useApp } from '@/store';
+import { useAuthStore } from '@/application/auth/authStore';
+import { useCareGroupDetailQuery } from '@/application/care-group/queries';
+import { useMetaQuery } from '@/application/meta/queries';
 import { callPhone } from '@/platform/actions';
-import { churchContacts } from '@/domain/data/seed';
 import { Badge, Card, List, Text, colors, palette, space } from '@/ui';
 import { CardTitle } from '../parts';
 import { IconDisc } from './IconDisc';
@@ -26,8 +27,11 @@ function ContactRow({ name, role, phone }: { name: string; role: string; phone: 
 
 /** Warta Jemaat → Contact Us. (Q&A and Kegiatan are rendered by the screen to keep scroll-to-Q&A simple.) */
 export const WartaAndContacts = memo(function WartaAndContacts() {
-  const { myCareGroup } = useApp();
+  const user = useAuthStore((state) => state.user);
+  const { data: myCareGroup } = useCareGroupDetailQuery(user?.careGroupId);
+  const { data: meta } = useMetaQuery();
   const leader = myCareGroup?.members.find((m) => m.role === 'Leader');
+  const churchContacts = meta?.churchContacts ?? [];
   return (
     <>
       <Card style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md }}>

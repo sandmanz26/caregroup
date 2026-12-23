@@ -3,7 +3,7 @@ import { Lock } from 'lucide-react-native';
 import { Badge, Card, colors, space, Text } from '@/ui';
 import { attendanceMeetingView, formatLongDate, formatShortDate } from '@/domain/logic';
 import type { CareGroup, Meeting, Member } from '@/domain/types';
-import { useApp } from '@/store';
+import { useUpdateAttendanceMutation } from '@/application/care-group/mutations';
 import { AbsentNote } from './AbsentNote';
 import { AttendanceRow } from './AttendanceRow';
 
@@ -18,7 +18,7 @@ interface AttendanceMeetingCardProps {
 
 /** One meeting with its attendance roll. Shared by the Care Group screen and the leader's Kehadiran tab. */
 export function AttendanceMeetingCard({ group, meeting, members, canEdit }: AttendanceMeetingCardProps) {
-  const { toggleAttendance } = useApp();
+  const updateAttendance = useUpdateAttendanceMutation();
   const view = attendanceMeetingView(meeting, group.members.length);
   const editable = canEdit && !view.locked;
   return (
@@ -44,7 +44,20 @@ export function AttendanceMeetingCard({ group, meeting, members, canEdit }: Atte
           const present = !!meeting.attendance[m.id];
           return (
             <View key={m.id}>
-              <AttendanceRow member={m} present={present} editable={editable} locked={canEdit && view.locked} onToggle={() => toggleAttendance(group.id, meeting.id, m.id)} />
+              <AttendanceRow
+                member={m}
+                present={present}
+                editable={editable}
+                locked={canEdit && view.locked}
+                onToggle={() =>
+                  updateAttendance.mutate({
+                    groupId: group.id,
+                    meetingId: meeting.id,
+                    memberId: m.id,
+                    input: { present: !present },
+                  })
+                }
+              />
               {!present ? (
                 <AbsentNote groupId={group.id} meetingId={meeting.id} memberId={m.id} memberName={m.name} note={meeting.attendanceNotes?.[m.id]} editable={editable} />
               ) : null}

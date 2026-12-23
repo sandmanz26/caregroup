@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { SectionList, View } from 'react-native';
 import { Clock, MapPin } from 'lucide-react-native';
-import { eventCategories } from '@/domain/data/seed';
+import { useMetaQuery } from '@/application/meta/queries';
 import { formatLongDate } from '@/domain/logic';
 import type { Event, EventCategory } from '@/domain/types';
-import { useApp } from '@/store';
+import { useEventsQuery } from '@/application/event/queries';
 import { Badge, Card, ChipTabs, Text, colors, space, type Tone } from '@/ui';
 
 type Filter = 'Semua' | EventCategory;
@@ -21,8 +21,6 @@ interface DateSection {
   title: string;
   data: Event[];
 }
-
-const tabs = eventCategories.map((c) => ({ value: c, label: c }));
 
 function EventCard({ event }: { event: Event }) {
   return (
@@ -49,7 +47,13 @@ function EventCard({ event }: { event: Event }) {
 
 /** Stack screen: the navigator draws the large "Jadwal" title, so only content is rendered here. */
 export default function JadwalScreen() {
-  const { events } = useApp();
+  const { data: meta } = useMetaQuery();
+  const tabs = useMemo(
+    () => (meta?.eventCategories ?? []).map((category) => ({ value: category, label: category })),
+    [meta?.eventCategories],
+  );
+  const eventsQuery = useEventsQuery();
+  const events = useMemo(() => eventsQuery.data ?? [], [eventsQuery.data]);
   const [filter, setFilter] = useState<Filter>('Semua');
 
   const sections = useMemo<DateSection[]>(() => {
@@ -81,7 +85,15 @@ export default function JadwalScreen() {
       renderItem={({ item }) => <EventCard event={item} />}
       ItemSeparatorComponent={() => <View style={{ height: space.sm }} />}
       SectionSeparatorComponent={() => <View style={{ height: space.xs }} />}
-      ListEmptyComponent={<Text variant="callout" color={colors.textTertiary} align="center" style={{ paddingVertical: space.xxxl }}>Belum ada agenda untuk kategori ini.</Text>}
+      ListEmptyComponent={
+        <Text variant="callout" color={colors.textTertiary} align="center" style={{ paddingVertical: space.xxxl }}>
+          {eventsQuery.isLoading
+            ? 'Memuat agenda...'
+            : eventsQuery.isError
+              ? 'Gagal memuat agenda. Coba lagi nanti.'
+              : 'Belum ada agenda untuk kategori ini.'}
+        </Text>
+      }
     />
   );
 }

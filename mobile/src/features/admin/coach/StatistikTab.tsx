@@ -1,15 +1,29 @@
 import { View } from 'react-native';
 import { Users } from 'lucide-react-native';
+import { useCareGroupStatisticsQuery } from '@/application/care-group/queries';
 import { Badge, Card, colors, List, ListRow, space, Text } from '@/ui';
 import type { CareGroup } from '@/domain/types';
 import { CoverageCards } from '../components/CoverageCards';
 import { Stack } from '../components/FormCard';
 import { StatTile } from '../components/StatTile';
-import { useStatistik } from '../components/useStatistik';
 
 /** Combined statistics across every Care Group this Coach oversees. */
 export function StatistikTab({ groups }: { groups: CareGroup[] }) {
-  const summary = useStatistik(groups);
+  const { data: summary, isLoading, isError } = useCareGroupStatisticsQuery();
+  if (isLoading) {
+    return (
+      <Stack>
+        <Card><Text variant="callout" color={colors.textSecondary}>Memuat statistik...</Text></Card>
+      </Stack>
+    );
+  }
+  if (isError || !summary) {
+    return (
+      <Stack>
+        <Card><Text variant="callout" color={colors.textSecondary}>Gagal memuat statistik. Coba lagi nanti.</Text></Card>
+      </Stack>
+    );
+  }
   return (
     <Stack>
       <Card style={{ gap: space.md }}>

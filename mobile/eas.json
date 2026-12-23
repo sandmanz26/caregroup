@@ -12,13 +12,13 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://api.domainanda.com"
       }
     },
     "production": {
-      "autoIncrement": true,
-      "env": {
-        "SHEMA_DEMO_MODE": "false"
-      }
+      "autoIncrement": true
     }
   },
   "submit": {

@@ -2,42 +2,53 @@ import { useState } from 'react';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { HandHelping, Info, LogOut } from 'lucide-react-native';
-import { roleLabels } from '@/domain/data/seed';
-import { useApp } from '@/store';
+import { useAuthStore } from '@/application/auth/authStore';
+import { useLogout } from '@/application/auth/useAuth';
+import { useCareGroupsQuery } from '@/application/care-group/queries';
+import { useEventsQuery } from '@/application/event/queries';
+import { useMyGrowthQuery } from '@/application/me/queries';
+import { useMetaQuery } from '@/application/meta/queries';
+import { useMyPelayananQuery } from '@/application/pelayanan/queries';
+import type { AuthenticatedUser } from '@/domain/entities/auth';
 import { Card, IconTile, List, ListRow, Screen, Text, colors, space } from '@/ui';
-import type { User } from '@/domain/types';
 import { LogoutSheet } from './LogoutSheet';
 import { ProfileHero } from './ProfileHero';
 import { FullInfoCard, GrowthCard, JourneyCard, TrainingCard } from './ProfileSections';
 
-const NO_DATES = {};
-const NO_TRAININGS: never[] = [];
-
-function ProfilContent({ user }: { user: User }) {
-  const { logout, pelayananCheckins, myCareGroup, events, growthDates, otherTrainings } = useApp();
+function ProfilContent({ user }: { user: AuthenticatedUser }) {
+  const logout = useLogout();
+  const metaQuery = useMetaQuery();
+  const growthQuery = useMyGrowthQuery();
+  const growth = growthQuery.data;
+  const eventsQuery = useEventsQuery();
+  const events = eventsQuery.data ?? [];
+  const pelayananQuery = useMyPelayananQuery();
+  const careGroupsQuery = useCareGroupsQuery();
   const [showFullInfo, setShowFullInfo] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
 
-  const checkinCount = user.memberId ? pelayananCheckins.filter((c) => c.memberId === user.memberId).length : 0;
+  const checkinCount = pelayananQuery.data?.length ?? 0;
+  const careGroupName = careGroupsQuery.data?.find((g) => g.id === user.careGroupId)?.name ?? '-';
   const presensiHref = user.role === 'jemaat' ? '/presensi' : '/presensi-pelayanan';
   const version = Constants.expoConfig?.version;
+  const roleLabel = metaQuery.data?.roleLabels[user.role] ?? '';
 
   return (
     <Screen>
       <ProfileHero
         name={user.name}
         initials={user.initials}
-        roleLabel={roleLabels[user.role]}
+        roleLabel={roleLabel}
         phone={user.phone}
         showFullInfo={showFullInfo}
         onToggleFullInfo={() => setShowFullInfo((v) => !v)}
         onOpenSettings={() => router.push('/pengaturan')}
       />
 
-      {showFullInfo ? <FullInfoCard user={user} careGroup={myCareGroup} /> : null}
+      {showFullInfo ? <FullInfoCard user={user} careGroupName={careGroupName} /> : null}
       {user.journeyStageId ? <JourneyCard stageId={user.journeyStageId} /> : null}
-      <GrowthCard dates={growthDates[user.id] ?? NO_DATES} events={events} />
-      <TrainingCard trainings={otherTrainings[user.id] ?? NO_TRAININGS} />
+      {growth ? <GrowthCard dates={growth.growthDates} events={events} /> : null}
+      <TrainingCard trainings={growth?.otherTrainings ?? []} />
 
       <Card style={{ paddingVertical: space.xs }}>
         <List>
@@ -73,7 +84,7 @@ function ProfilContent({ user }: { user: User }) {
         onClose={() => setConfirmLogout(false)}
         onConfirm={() => {
           setConfirmLogout(false);
-          logout();
+          void logout();
         }}
       />
     </Screen>
@@ -81,7 +92,7 @@ function ProfilContent({ user }: { user: User }) {
 }
 
 export default function ProfilScreen() {
-  const { user } = useApp();
+  const user = useAuthStore((state) => state.user);
   if (!user) return null;
   return <ProfilContent user={user} />;
 }

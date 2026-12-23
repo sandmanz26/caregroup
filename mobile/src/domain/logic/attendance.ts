@@ -75,3 +75,29 @@ export function latestIncompleteMeeting(
     .filter((m) => m.date <= todayStr && !isAttendanceLocked(m.date, todayStr))
     .find((m) => Object.keys(m.attendance).length < group.members.length)
 }
+
+export type AttendanceBadgeColor = 'coklat' | 'hijaumuda' | 'good'
+
+export function attendanceBadgeColor(pct: number): AttendanceBadgeColor {
+  return pct < 50 ? 'coklat' : pct < 80 ? 'hijaumuda' : 'good'
+}
+
+/** Average meeting attendance of a group over past meetings, as a rounded percentage. */
+export function averageAttendancePct(
+  group: Pick<CareGroup, 'meetings' | 'members'>,
+  todayStr: DateString = TODAY,
+): number | null {
+  const past = group.meetings.filter((meeting) => isPastMeeting(meeting.date, todayStr))
+  const totalSlots = past.length * group.members.length
+  if (totalSlots === 0) return null
+  const totalPresent = past.reduce((sum, meeting) => sum + Object.values(meeting.attendance).filter(Boolean).length, 0)
+  return Math.round((totalPresent / totalSlots) * 100)
+}
+
+export function avgAttendanceStatus(
+  group: Pick<CareGroup, 'meetings' | 'members'>,
+  todayStr: DateString = TODAY,
+): { pct: number; color: AttendanceBadgeColor } | null {
+  const pct = averageAttendancePct(group, todayStr)
+  return pct === null ? null : { pct, color: attendanceBadgeColor(pct) }
+}

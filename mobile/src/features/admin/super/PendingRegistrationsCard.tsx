@@ -1,15 +1,19 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
+import { useApprovePendingMutation, usePendingRegistrationsQuery, useRejectPendingMutation } from '@/application/user/queries';
 import { Badge, Button, Card, colors, OneTimeSecret, SelectField, space, Text, type Option } from '@/ui';
 import { formatShortDate } from '@/domain/logic';
 import type { CareGroup, PendingRegistration } from '@/domain/types';
-import { useApp } from '@/store';
 import { DismissibleNotice } from '../components/DismissibleNotice';
 
 type Info = { kind: 'success' | 'error'; text: string };
 
-function PendingRow({ pending, options, onApprove, onReject }: {
-  pending: PendingRegistration; options: Option[]; onApprove: (careGroupId: string) => void; onReject: () => void;
+function PendingRow({ pending, options, busy, onApprove, onReject }: {
+  pending: PendingRegistration;
+  options: Option[];
+  busy: boolean;
+  onApprove: (careGroupId: string) => void;
+  onReject: () => void;
 }) {
   const [careGroupId, setCareGroupId] = useState('');
   return (
@@ -24,10 +28,10 @@ function PendingRow({ pending, options, onApprove, onReject }: {
       <SelectField label="Care Group" value={careGroupId} onChange={setCareGroupId} options={options} placeholder="Pilih Care Group..." sheetTitle={`Care Group untuk ${pending.name}`} />
       <View style={{ flexDirection: 'row', gap: space.md }}>
         <View style={{ flex: 1 }}>
-          <Button label="Setujui" block disabled={!careGroupId} accessibilityHint={`Setujui pendaftaran ${pending.name}`} onPress={() => onApprove(careGroupId)} />
+          <Button label="Setujui" block disabled={!careGroupId || busy} accessibilityHint={`Setujui pendaftaran ${pending.name}`} onPress={() => onApprove(careGroupId)} />
         </View>
         <View style={{ flex: 1 }}>
-          <Button label="Tolak" variant="secondary" block accessibilityHint={`Tolak pendaftaran ${pending.name}`} onPress={onReject} />
+          <Button label="Tolak" variant="secondary" block disabled={busy} accessibilityHint={`Tolak pendaftaran ${pending.name}`} onPress={onReject} />
         </View>
       </View>
     </View>
@@ -36,23 +40,38 @@ function PendingRow({ pending, options, onApprove, onReject }: {
 
 /** Self-registrations waiting for approval; approving places the person in a CG and shows the generated password. */
 export function PendingRegistrationsCard({ careGroups }: { careGroups: CareGroup[] }) {
-  const { pendingRegistrations, approvePendingRegistration, rejectPendingRegistration } = useApp();
+  const { data: pendingRegistrations = [] } = usePendingRegistrationsQuery();
+  const approve = useApprovePendingMutation();
+  const reject = useRejectPendingMutation();
   const [info, setInfo] = useState<Info | null>(null);
   const [secret, setSecret] = useState<{ password: string; name: string } | null>(null);
   const options = useMemo<Option[]>(() => careGroups.map((g) => ({ value: g.id, label: g.name })), [careGroups]);
 
   async function handleApprove(pending: PendingRegistration, careGroupId: string) {
-    const result = await approvePendingRegistration(pending.id, careGroupId);
-    if (result.ok) {
+    setInfo(null);
+    setSecret(null);
+    try {
+      const result = await approve.mutateAsync({ id: pending.id, careGroupId });
       setInfo({ kind: 'success', text: `${pending.name} disetujui.` });
-      setSecret({ password: result.password, name: pending.name });
-    } else {
+      setSecret({ password: result.temporaryPassword, name: pending.name });
+    } catch (err) {
       setSecret(null);
-      setInfo({ kind: 'error', text: result.error });
+      setInfo({ kind: 'error', text: err instanceof Error && err.message.trim() ? err.message : 'Pendaftaran gagal disetujui.' });
+    }
+  }
+
+  async function handleReject(pendingId: string) {
+    setInfo(null);
+    setSecret(null);
+    try {
+      await reject.mutateAsync(pendingId);
+    } catch (err) {
+      setInfo({ kind: 'error', text: err instanceof Error && err.message.trim() ? err.message : 'Pendaftaran gagal ditolak.' });
     }
   }
 
   if (pendingRegistrations.length === 0 && !info && !secret) return null;
+  const busy = approve.isPending || reject.isPending;
   return (
     <Card style={{ gap: space.lg }}>
       <Text variant="headline" accessibilityRole="header">Pendaftar Baru · Menunggu Persetujuan</Text>
@@ -61,8 +80,9 @@ export function PendingRegistrationsCard({ careGroups }: { careGroups: CareGroup
           key={p.id}
           pending={p}
           options={options}
-          onApprove={(cg) => handleApprove(p, cg)}
-          onReject={() => { setInfo(null); setSecret(null); rejectPendingRegistration(p.id); }}
+          busy={busy}
+          onApprove={(cg) => void handleApprove(p, cg)}
+          onReject={() => void handleReject(p.id)}
         />
       ))}
       {info ? <DismissibleNotice kind={info.kind} text={info.text} onDismiss={() => setInfo(null)} /> : null}

@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
-import { useApp } from '@/store';
+import { useEventsQuery } from '@/application/event/queries';
 import { EventForm } from '../components/EventForm';
 import { EventList } from '../components/EventList';
 import { Stack } from '../components/FormCard';
 
 export function JadwalPembinaanTab() {
-  const { events } = useApp();
-  const pembinaan = useMemo(() => events.filter((e) => e.category === 'Coaching').sort((a, b) => a.date.localeCompare(b.date)), [events]);
+  const { data = [] } = useEventsQuery({ category: 'Coaching' });
+  const pembinaan = useMemo(() => [...data].sort((a, b) => a.date.localeCompare(b.date)), [data]);
   return (
     <Stack>
       <EventForm

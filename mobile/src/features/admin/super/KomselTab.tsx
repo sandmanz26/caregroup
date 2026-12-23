@@ -1,13 +1,15 @@
 import { useMemo } from 'react';
+import { useCareGroupDetailsQuery } from '@/application/care-group/queries';
+import { useUsersQuery } from '@/application/user/queries';
 import { space } from '@/ui';
-import { useApp } from '@/store';
 import { Stack } from '../components/FormCard';
 import { CareGroupCard } from './CareGroupCard';
 import { NewCareGroupForm } from './NewCareGroupForm';
 
 export function KomselTab() {
-  const { careGroups, allUsers } = useApp();
-  const coaches = useMemo(() => allUsers.filter((u) => u.role === 'coach'), [allUsers]);
+  const { data: careGroups = [] } = useCareGroupDetailsQuery();
+  const { data: users = [] } = useUsersQuery('coach');
+  const coaches = useMemo(() => users.filter((u) => u.role === 'coach'), [users]);
   return (
     <Stack>
       <Stack gap={space.md}>

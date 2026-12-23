@@ -1,8 +1,8 @@
 import { View } from 'react-native';
+import { useSetApplicationReviewedMutation } from '@/application/service-application/queries';
 import { Badge, Button, Card, colors, EmptyState, space, Text } from '@/ui';
 import { formatLongDate } from '@/domain/logic';
 import type { ServiceApplication } from '@/domain/types';
-import { useApp } from '@/store';
 import { Stack } from './FormCard';
 
 function Field({ label, value }: { label: string; value: string }) {
@@ -16,7 +16,7 @@ function Field({ label, value }: { label: string; value: string }) {
 
 /** One service application with its reason/availability and the reviewed toggle. */
 export function ApplicationCard({ application: a, showGroup }: { application: ServiceApplication; showGroup?: boolean }) {
-  const { toggleApplicationReviewed } = useApp();
+  const setReviewed = useSetApplicationReviewedMutation();
   const meta = ['Mengajukan ' + a.roleName, showGroup ? a.careGroupName : null, formatLongDate(a.date)].filter(Boolean).join(' · ');
   return (
     <Card style={{ gap: space.md }}>
@@ -33,7 +33,8 @@ export function ApplicationCard({ application: a, showGroup }: { application: Se
         label={a.reviewed ? 'Tandai belum ditinjau' : 'Tandai sudah ditinjau'}
         variant="secondary"
         block
-        onPress={() => toggleApplicationReviewed(a.id)}
+        loading={setReviewed.isPending}
+        onPress={() => setReviewed.mutate({ id: a.id, reviewed: !a.reviewed })}
       />
     </Card>
   );

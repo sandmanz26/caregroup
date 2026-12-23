@@ -9,7 +9,7 @@ interface SaveTextCardProps {
   description: string;
   fieldLabel: string;
   initial: string;
-  onSave: (value: string) => void;
+  onSave: (value: string) => void | Promise<void>;
   placeholder?: string;
 }
 
@@ -17,18 +17,36 @@ interface SaveTextCardProps {
 export function SaveTextCard({ title, description, fieldLabel, initial, onSave, placeholder }: SaveTextCardProps) {
   const [value, setValue] = useState(initial);
   const [saved, flash] = useFlash();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function save() {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await onSave(value.trim());
+      flash();
+    } catch (err) {
+      setError(err instanceof Error && err.message.trim() ? err.message : 'Gagal menyimpan.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <FormCard title={title} description={description}>
       <TextField
         accessibilityLabel={fieldLabel}
         value={value}
-        onChangeText={setValue}
+        onChangeText={(v) => { setValue(v); setError(''); }}
         placeholder={placeholder}
         multiline
         style={{ minHeight: 120 }}
       />
-      <Button label="Simpan" icon={Save} block onPress={() => { onSave(value.trim()); flash(); }} />
+      <Button label="Simpan" icon={Save} block loading={busy} onPress={() => void save()} />
       {saved ? <Notice kind="success" text="Tersimpan." /> : null}
+      {error ? <Notice kind="error" text={error} /> : null}
     </FormCard>
   );
 }
