@@ -1,3 +1,4 @@
+import { Platform } from 'react-native'
 import axios, { create, isAxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { API_V1_URL } from '@/infrastructure/config/env'
 import { authResponseSchema } from './dto/auth'
@@ -30,6 +31,16 @@ export const apiClient = create({
   timeout: 15_000,
   headers: { 'Content-Type': 'application/json' },
 })
+
+// Dev-only, sanitized Reactotron request/response logging. Registered before the auth/error
+// interceptors so raw responses and AxiosErrors are logged before normalization or token refresh.
+if (__DEV__ && process.env.NODE_ENV !== 'test' && Platform.OS !== 'web') {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { attachApiLogging } = require('@/platform/reactotron') as typeof import('@/platform/reactotron')
+  attachApiLogging(apiClient)
+  // The refresh-token call uses the default axios instance directly.
+  attachApiLogging(axios)
+}
 
 apiClient.interceptors.request.use(async (config) => {
   const session = await authSessionStorage.load()

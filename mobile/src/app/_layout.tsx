@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -39,6 +39,12 @@ import { STARTUP } from '@/infrastructure/config/appConfig';
 import { log } from '@/platform/log';
 import { useOnline } from '@/platform/network';
 import { FontScaleProvider, OfflineBanner, PrivacyShield, Text, colors, space } from '@/ui';
+
+// Reactotron: development-only, kept out of production/test/web bundles.
+if (__DEV__ && process.env.NODE_ENV !== 'test' && Platform.OS !== 'web') {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  require('@/platform/reactotron');
+}
 
 void SplashScreen.preventAutoHideAsync();
 

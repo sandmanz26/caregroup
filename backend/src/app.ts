@@ -37,7 +37,11 @@ export async function buildApp(): Promise<FastifyInstance> {
   })
 
   await app.register(helmet, { crossOriginResourcePolicy: { policy: 'cross-origin' } })
-  await app.register(cors, { origin: corsOrigin(), credentials: false })
+  await app.register(cors, {
+    origin: corsOrigin(),
+    credentials: false,
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  })
   await app.register(rateLimit, { max: 300, timeWindow: '1 minute' })
 
   registerErrorHandler(app)

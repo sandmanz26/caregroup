@@ -32,6 +32,27 @@ npx expo run:ios            # atau run:android
 Jika `npx expo install` gagal dengan ERESOLVE (peer dependency), ulangi dengan
 `npx expo install <paket> -- --legacy-peer-deps`.
 
+## Debugging dengan Reactotron (development saja)
+
+Reactotron aktif hanya saat `__DEV__` dan tidak diikutkan di bundle rilis, test, atau web. Yang tersedia:
+log console (`console.log/warn/debug`), error global, browser AsyncStorage, dan timeline request/response
+axios (termasuk refresh token). Header `Authorization`/`Cookie`, password, token, dan secret di-redact
+menjadi `[REDACTED]` sebelum dikirim ke aplikasi desktop.
+
+1. Unduh dan buka Reactotron desktop dari https://github.com/infinitered/reactotron/releases (port 9090).
+2. Jalankan development build seperti biasa (`npx expo run:ios` atau `npx expo run:android`). Aplikasi
+   otomatis tersambung ke host Metro yang sedang dipakai.
+3. Untuk emulator Android atau device via USB, teruskan port Reactotron:
+   ```bash
+   adb reverse tcp:9090 tcp:9090
+   ```
+4. Jika device fisik tidak terdeteksi otomatis, isi host komputer di `.env.local` lalu restart Metro:
+   ```env
+   EXPO_PUBLIC_REACTOTRON_HOST=192.168.1.10
+   ```
+
+Implementasi: `src/platform/reactotron.ts` (konfigurasi + plugin axios) dan `src/platform/redact.ts`.
+
 ## Pemeriksaan kualitas
 
 ```bash
