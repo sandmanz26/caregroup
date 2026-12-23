@@ -8,4 +8,4 @@ coverage/
 .DS_Store
 prisma/*.db
 prisma/*.db-journal
-uploads/
+/uploads/
